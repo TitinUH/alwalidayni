@@ -147,7 +147,6 @@
       overflow-wrap: anywhere;
     }
 
-    /* Indikator bulat berkedip lembut di kanan baris pengajar */
     .live-pulse-indicator {
       display: inline-flex;
       align-items: center;
@@ -191,7 +190,6 @@
       }
     }
 
-    /* Baris bawah header: tombol REFRESH kecil di kiri, 2 baris kecil di kanan */
     .live-bar {
       position: relative;
       z-index: 1;
@@ -422,6 +420,106 @@
       background: #ffe4e6;
       color: #be123c;
       border-color: #fda4af;
+    }
+
+    .mobile-2x2-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mobile-2x2-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .search-box-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .search-box-wrap input[type="text"] {
+      width: 100%;
+      padding-right: 38px;
+    }
+
+    .search-clear-icon {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      min-height: 26px;
+      padding: 0;
+      border-radius: 50%;
+      border: none;
+      background: var(--lavender-soft);
+      color: var(--plum-dark);
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .search-clear-icon.show {
+      display: flex;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(46, 16, 101, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--lavender-border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(76, 29, 149, 0.22);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      color: var(--plum-dark);
+    }
+
+    .modal-card p {
+      margin: 0 0 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .modal-card input[type="text"] {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .toolbar {
@@ -870,109 +968,6 @@
       overflow-wrap: anywhere;
     }
 
-    /* Grid 2 kolom di HP untuk penghitung & tombol 2x2 */
-    .mobile-2x2-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    
-    .mobile-2x2-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      width: 100%;
-    }
-
-    /* Wrapper search box dengan tombol X di pojok kanan */
-    .search-box-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 320px;
-    }
-
-    .search-box-wrap input[type="text"] {
-      width: 100%;
-      padding-right: 38px;
-    }
-
-    .search-clear-icon {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 26px;
-      height: 26px;
-      min-height: 26px;
-      padding: 0;
-      border-radius: 50%;
-      border: none;
-      background: var(--lavender-soft);
-      color: var(--plum-dark);
-      font-size: 0.9rem;
-      font-weight: 700;
-      line-height: 1;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .search-clear-icon.show {
-      display: flex;
-    }
-
-    /* Popup Modal Tambah Peserta Baru */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      background: rgba(46, 16, 101, 0.45);
-      backdrop-filter: blur(3px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--card);
-      border: 1px solid var(--lavender-border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 14px 36px rgba(76, 29, 149, 0.22);
-    }
-
-    .modal-card h3 {
-      margin: 0 0 6px;
-      font-size: 1.05rem;
-      color: var(--plum-dark);
-    }
-
-    .modal-card p {
-      margin: 0 0 12px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .modal-card input[type="text"] {
-      width: 100%;
-      margin-bottom: 10px;
-    }
-
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
     @media (max-width: 1200px) {
       .input-list {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1004,16 +999,6 @@
     }
 
     @media (max-width: 768px) {
-      .search-box-wrap {
-        max-width: 100%;
-      }
-
-      .search-clear-icon {
-        width: 26px;
-        min-height: 26px;
-        padding: 0;
-      }
-
       .container {
         padding: 10px;
         padding-left: max(10px, var(--safe-left));
@@ -1082,6 +1067,10 @@
         gap: 8px;
       }
 
+      .search-box-wrap {
+        max-width: 100%;
+      }
+
       input[type="text"],
       input[type="password"],
       input[type="date"],
@@ -1100,7 +1089,21 @@
         padding: 10px 12px;
       }
 
-      /* Kembalikan tombol REFRESH agar tetap ringkas di kiri */
+      .search-clear-icon {
+        width: 26px;
+        height: 26px;
+        min-height: 26px;
+        padding: 0;
+        font-size: 0.9rem;
+      }
+
+      .modal-actions button {
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 10px;
+        font-size: 0.86rem;
+      }
+
       .btn-refresh-sm {
         width: auto;
         min-height: 32px;
@@ -1140,78 +1143,78 @@
         width: 100%;
       }
 
+      /* 2 baris x 2 kolom di HP: Kunci/Keluar Admin, Hadir, Absen, Total */
+      .mobile-2x2-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .mobile-2x2-grid .counter-chip,
+      .mobile-2x2-grid button {
+        width: 100%;
+        min-height: 34px;
+        padding: 6px 8px;
+        font-size: 0.78rem;
+        line-height: 1.2;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* 2 baris x 2 kolom di HP: Tambah Peserta, Set Semua Hadir, Kosongkan Pilihan, Salin Rekap */
+      .mobile-2x2-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        width: 100%;
+      }
+
+      .mobile-2x2-actions button {
+        width: 100%;
+        min-height: 34px;
+        padding: 6px 8px;
+        font-size: 0.78rem;
+        line-height: 1.2;
+      }
+
+      /* Card peserta 1 baris ramping: nama di kiri, tombol Hadir & Absen di kanan */
       .input-list {
         grid-template-columns: minmax(0, 1fr);
       }
 
-      /* 4 item (Kunci/Keluar Admin, Hadir, Absen, Total) jadi 2 baris x 2 kolom */
-  .mobile-2x2-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    margin-bottom: 10px;
-  }
+      .input-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 7px 9px;
+        border-radius: 9px;
+        font-size: 0.86rem;
+      }
 
-  .mobile-2x2-grid .counter-chip,
-  .mobile-2x2-grid button {
-    width: 100%;
-    min-height: 34px;
-    padding: 6px 8px;
-    font-size: 0.78rem;
-    line-height: 1.2;
-    text-align: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+      .input-name-label {
+        font-size: 0.86rem;
+        line-height: 1.25;
+      }
 
-  /* 4 tombol aksi jadi 2 baris x 2 kolom */
-  .mobile-2x2-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    width: 100%;
-  }
+      .input-actions {
+        display: flex;
+        gap: 5px;
+        width: auto;
+        flex-shrink: 0;
+      }
 
-  .mobile-2x2-actions button {
-    width: 100%;
-    min-height: 34px;
-    padding: 6px 8px;
-    font-size: 0.78rem;
-    line-height: 1.2;
-  }
-
-  /* Card peserta 1 baris ramping: nama di kiri, tombol Hadir & Absen di kanan */
-  .input-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 7px 9px;
-    border-radius: 9px;
-    font-size: 0.86rem;
-  }
-
-  .input-name-label {
-    font-size: 0.86rem;
-    line-height: 1.25;
-  }
-
-  .input-actions {
-    display: flex;
-    gap: 5px;
-    width: auto;
-    flex-shrink: 0;
-  }
-
-  .input-actions button {
-    flex: 0 0 auto;
-    width: auto;
-    min-height: 32px;
-    padding: 4px 8px;
-    font-size: 0.76rem;
-    border-radius: 7px;
-  }
+      .input-actions button {
+        flex: 0 0 auto;
+        width: auto;
+        min-height: 32px;
+        padding: 4px 8px;
+        font-size: 0.76rem;
+        border-radius: 7px;
+      }
 
       #savePostBtn {
         display: none;
@@ -1308,22 +1311,22 @@
         display: none;
       }
 
-      .counter-chip {.counter-chip {
+      .counter-chip {
         flex: none;
         text-align: center;
       }
-    
+
       .input-row {
         flex-direction: row;
         align-items: center;
         gap: 6px;
         padding: 7px 9px;
       }
-    
+
       .input-actions {
         width: auto;
       }
-    
+
       .input-actions button {
         flex: 0 0 auto;
         width: auto;
@@ -1377,7 +1380,7 @@
 
     @media print {
       body { background: #fff; }
-      .toolbar, .live-bar, .tab-bar, .sticky-save-bar, #adminSection, #waPanel, button, .floral-divider { display: none !important; }
+      .toolbar, .live-bar, .tab-bar, .sticky-save-bar, #adminSection, #waPanel, .modal-backdrop, button, .floral-divider { display: none !important; }
       .panel, .stat-card, .header-card { box-shadow: none; break-inside: avoid; }
       .desktop-matrix-wrap { display: block !important; }
       .mobile-daily-cards { display: none !important; }
@@ -1418,7 +1421,7 @@
             <circle cx="8.5" cy="13.5" r="5" fill="#e879f9"/>
             <circle cx="16" cy="16" r="4.2" fill="#fde047"/>
           </svg>
-          <h1>LAPORAN HALAQOH TAHSIN ONLINE AL WALIDAYNI 4</h1>
+          <h1>HALAQOH TAHSIN AL-WALIDAYNI 4</h1>
         </div>
 
         <div class="mentor-row">
@@ -1442,7 +1445,6 @@
       </div>
     </div>
 
-    <!-- Tab Utama: Dashboard Jamaah Umum & Halaman Admin (Input + Kirim WA) -->
     <div class="tab-bar" role="tablist">
       <button type="button" class="tab-btn active" id="tabMonitorBtn" role="tab" aria-selected="true" onclick="switchTab('monitor')">
         Dashboard Jamaah
@@ -1576,11 +1578,10 @@
 
       <div id="adminWorkspace" style="display:none;">
         <div class="panel" id="inputPanel">
-         <div class="toolbar" style="margin-bottom:8px;">
+          <div class="toolbar" style="margin-bottom:8px;">
             <h2 class="panel-title" style="margin:0;">Input Absen per Tanggal</h2>
           </div>
 
-          <!-- 2 baris x 2 kolom di HP: Kunci/Keluar Admin, Hadir, Absen, Total -->
           <div class="mobile-2x2-grid">
             <button type="button" class="secondary" id="adminLogoutBtn">Kunci / Keluar Admin</button>
             <span class="counter-chip hadir-chip" id="draftHadirCount">Peserta Hadir: 0</span>
@@ -1592,13 +1593,12 @@
             <div class="toolbar-left">
               <label for="tanggalInput"><strong>Tanggal Sesi:</strong></label>
               <input type="date" id="tanggalInput" />
-              <!-- Search box dengan tombol X di pojok kanan -->
+
               <div class="search-box-wrap">
                 <input type="text" id="inputSearchName" placeholder="Cari nama di daftar input..." />
                 <button type="button" class="search-clear-icon" id="clearInputSearchBtn" aria-label="Hapus pencarian" title="Hapus pencarian">&times;</button>
               </div>
 
-              <!-- 2 baris x 2 kolom di HP: Tambah Peserta, Set Semua Hadir, Kosongkan Pilihan, Salin Rekap -->
               <div class="mobile-2x2-actions">
                 <button type="button" class="secondary" id="openAddParticipantBtn">+ Tambah Peserta</button>
                 <button type="button" class="secondary" id="allHadirBtn">Set Semua Hadir (√)</button>
@@ -1608,6 +1608,7 @@
             </div>
             <div class="toolbar-left">
               <span class="status-msg" id="saveStatus"></span>
+              <span class="status-msg" id="addParticipantStatus"></span>
               <button type="button" id="savePostBtn">SIMPAN ABSENSI</button>
             </div>
           </div>
@@ -1615,7 +1616,6 @@
           <div class="input-list" id="inputList"></div>
         </div>
 
-        <!-- Panel WhatsApp dengan Filter Bulan & Tahun, Shortcut Salin WA, dan Toggle Panah -->
         <div class="panel" id="waPanel">
           <div class="wa-collapsible-header">
             <h2 class="panel-title" style="margin:0;">Ringkasan Laporan Bulanan untuk WhatsApp</h2>
@@ -1683,6 +1683,20 @@
         <circle cx="6.3" cy="10.1" r="3.5" fill="#c084fc"/>
         <circle cx="12" cy="12" r="2.8" fill="#eab308"/>
       </svg>
+    </div>
+  </div>
+
+  <!-- Popup Modal Tambah Peserta Baru -->
+  <div class="modal-backdrop" id="addParticipantModal" role="dialog" aria-modal="true" aria-labelledby="addParticipantModalTitle">
+    <div class="modal-card">
+      <h3 id="addParticipantModalTitle">Tambah Peserta Baru</h3>
+      <p>Nama baru akan ditambahkan ke kolom paling kanan di Google Sheets saat Anda menekan <strong>SIMPAN ABSENSI</strong>.</p>
+      <input type="text" id="newParticipantName" placeholder="Ketik nama peserta baru..." />
+      <div class="status-msg" id="modalAddStatus" style="margin-bottom:10px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="closeAddParticipantBtn">Batal</button>
+        <button type="button" id="addParticipantBtn">Simpan</button>
+      </div>
     </div>
   </div>
 
@@ -1861,8 +1875,8 @@
         if (draftByName[n] === "√") hadirCount++;
         else if (draftByName[n] === "x") absenCount++;
       });
-      document.getElementById("draftHadirCount").textContent = `Peserta Hadir (√): ${hadirCount}`;
-      document.getElementById("draftAbsenCount").textContent = `Peserta Absen (x): ${absenCount}`;
+      document.getElementById("draftHadirCount").textContent = `Peserta Hadir: ${hadirCount}`;
+      document.getElementById("draftAbsenCount").textContent = `Peserta Absen: ${absenCount}`;
       document.getElementById("draftTotalCount").textContent = `Total Peserta: ${names.length}`;
       document.getElementById("stickySaveSummary").textContent = `Hadir: ${hadirCount} (√) • Absen: ${absenCount} (x)`;
     }
@@ -1914,20 +1928,21 @@
 
     function addNewParticipantToRightColumn() {
       const inputEl = document.getElementById("newParticipantName");
-      const statusEl = document.getElementById("addParticipantStatus");
+      const modalStatusEl = document.getElementById("modalAddStatus");
+      const pageStatusEl = document.getElementById("addParticipantStatus");
       const cleanName = String(inputEl.value || "").trim();
 
       if (!cleanName) {
-        statusEl.textContent = "Masukkan nama peserta baru terlebih dahulu.";
-        return;
+        modalStatusEl.textContent = "Masukkan nama peserta baru terlebih dahulu.";
+        return false;
       }
 
       const exists = (dashboardData.names || []).some(
         (n) => String(n || "").trim().toLowerCase() === cleanName.toLowerCase()
       );
       if (exists) {
-        statusEl.textContent = `Nama "${cleanName}" sudah ada di daftar.`;
-        return;
+        modalStatusEl.textContent = `Nama "${cleanName}" sudah ada di daftar.`;
+        return false;
       }
 
       dashboardData.names.push(cleanName);
@@ -1943,8 +1958,10 @@
       draftByName[cleanName] = "";
 
       inputEl.value = "";
-      statusEl.textContent = `"${cleanName}" ditambahkan ke kolom paling kanan. Klik SIMPAN ABSENSI untuk menyimpan ke sheet.`;
+      modalStatusEl.textContent = `"${cleanName}" ditambahkan.`;
+      pageStatusEl.textContent = `"${cleanName}" ditambahkan. Klik SIMPAN ABSENSI untuk menyimpan ke sheet.`;
       renderInputForm();
+      return true;
     }
 
     function populateYearOptions(sessions) {
@@ -2081,7 +2098,7 @@
 
       return [
         `*LAPORAN HALAQOH TAHSIN ONLINE AL WALIDAYNI 4*`,
-        `Pengajar / Musyrifah: *Titin Sumarni*`,
+        `Pengajar: *Titin Sumarni*`,
         `Periode: *${periodeTitle}*`,
         ``,
         `*Ringkasan Periode:*`,
@@ -2687,25 +2704,12 @@
       renderInputForm();
     });
 
-    document.getElementById("inputList").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-nama]");
-      if (!btn) return;
-      setDraftStatus(btn.dataset.nama, btn.dataset.status);
-    });
-
-    document.getElementById("mobileDailyCards").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-key]");
-      if (!btn) return;
-      toggleDailyCardDetail(btn.dataset.key);
-    });
-
-    // Kontrol Popup Tambah Peserta Baru
     const addModal = document.getElementById("addParticipantModal");
     const newNameInput = document.getElementById("newParticipantName");
-    const addStatusEl = document.getElementById("addParticipantStatus");
+    const modalAddStatusEl = document.getElementById("modalAddStatus");
 
     function openAddParticipantModal() {
-      addStatusEl.textContent = "";
+      modalAddStatusEl.textContent = "";
       newNameInput.value = "";
       addModal.classList.add("open");
       setTimeout(() => newNameInput.focus(), 50);
@@ -2723,22 +2727,32 @@
     });
 
     document.getElementById("addParticipantBtn").addEventListener("click", () => {
-      addNewParticipantToRightColumn();
-      if (addStatusEl.textContent.includes("ditambahkan")) {
-        setTimeout(closeAddParticipantModal, 600);
+      if (addNewParticipantToRightColumn()) {
+        setTimeout(closeAddParticipantModal, 450);
       }
     });
 
     newNameInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        addNewParticipantToRightColumn();
-        if (addStatusEl.textContent.includes("ditambahkan")) {
-          setTimeout(closeAddParticipantModal, 600);
+        if (addNewParticipantToRightColumn()) {
+          setTimeout(closeAddParticipantModal, 450);
         }
       } else if (e.key === "Escape") {
         closeAddParticipantModal();
       }
+    });
+
+    document.getElementById("inputList").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-nama]");
+      if (!btn) return;
+      setDraftStatus(btn.dataset.nama, btn.dataset.status);
+    });
+
+    document.getElementById("mobileDailyCards").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-key]");
+      if (!btn) return;
+      toggleDailyCardDetail(btn.dataset.key);
     });
 
     document.getElementById("allHadirBtn").addEventListener("click", () => {
@@ -2796,18 +2810,5 @@
       });
     }
   </script>
-  <!-- Popup Modal Tambah Peserta Baru -->
-  <div class="modal-backdrop" id="addParticipantModal" role="dialog" aria-modal="true" aria-labelledby="addParticipantModalTitle">
-    <div class="modal-card">
-      <h3 id="addParticipantModalTitle">Tambah Peserta Baru</h3>
-      <p>Nama baru akan ditambahkan ke kolom paling kanan di Google Sheets saat Anda menekan <strong>SIMPAN ABSENSI</strong>.</p>
-      <input type="text" id="newParticipantName" placeholder="Ketik nama peserta baru..." />
-      <div class="status-msg" id="addParticipantStatus" style="margin-bottom:10px;"></div>
-      <div class="modal-actions">
-        <button type="button" class="secondary" id="closeAddParticipantBtn">Batal</button>
-        <button type="button" id="addParticipantBtn">Simpan</button>
-      </div>
-    </div>
-  </div>
 </body>
 </html>
