@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <meta name="theme-color" content="#6b21a8" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Laporan Halaqoh Tahsin Online Al Walidayni 4</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #faf5ff;
+      --card: #ffffff;
+      --plum-dark: #4c1d95;
+      --plum: #6b21a8;
+      --plum-mid: #7e22ce;
+      --lavender-soft: #f3e8ff;
+      --lavender-border: #e9d5ff;
+      --gold: #c89d3c;
+      --ok-bg: #ede9fe;
+      --ok-text: #5b21b6;
+      --err-bg: #ffe4e6;
+      --err-text: #be123c;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --text: #2e1065;
+      --muted: #6b5b7b;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 12% 8%, rgba(216, 180, 254, 0.25) 0, transparent 36%),
+                        radial-gradient(circle at 88% 18%, rgba(245, 208, 254, 0.28) 0, transparent 38%);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    img, svg, canvas {
+      max-width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px;
+      padding-left: max(18px, var(--safe-left));
+      padding-right: max(18px, var(--safe-right));
+      padding-top: max(18px, var(--safe-top));
+      min-width: 0;
+    }
+
+    .header-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #4c1d95 0%, #6b21a8 55%, #86198f 100%);
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 18px;
+      border: 1px solid rgba(250, 232, 255, 0.35);
+      box-shadow: 0 10px 28px rgba(76, 29, 149, 0.18);
+      margin-bottom: 14px;
+    }
+
+    .floral-corner {
+      position: absolute;
+      right: -12px;
+      top: -12px;
+      width: 150px;
+      height: 150px;
+      opacity: 0.32;
+      pointer-events: none;
+    }
+
+    .floral-left {
+      position: absolute;
+      left: -18px;
+      bottom: -24px;
+      width: 125px;
+      height: 125px;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    .header-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .title-row svg {
+      flex-shrink: 0;
+    }
+
+    .header-card h1 {
+      margin: 0;
+      font-size: clamp(1.02rem, 1.2vw + 0.8rem, 1.32rem);
+      letter-spacing: 0.2px;
+      overflow-wrap: anywhere;
+    }
+
+    .mentor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-sub {
+      margin: 0;
+      color: #f3e8ff;
+      font-size: 0.9rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    /* Indikator bulat berkedip lembut di kanan baris pengajar */
+    .live-pulse-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fae8ff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e879f9;
+      box-shadow: 0 0 0 0 rgba(232, 121, 249, 0.75);
+      animation: softPulse 2.2s infinite;
+    }
+
+    .pulse-dot.error {
+      background: #fb7185;
+      animation: none;
+    }
+
+    @keyframes softPulse {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(232, 121, 249, 0.75);
+      }
+      70% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 6px rgba(232, 121, 249, 0);
+      }
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(232, 121, 249, 0);
+      }
+    }
+
+    /* Baris bawah header: tombol REFRESH kecil di kiri, 2 baris kecil di kanan */
+    .live-bar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(243, 232, 255, 0.25);
+      min-width: 0;
+    }
+
+    .btn-refresh-sm {
+      width: auto;
+      min-height: 32px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: #ffffff;
+      color: #4c1d95;
+      flex-shrink: 0;
+    }
+
+    .live-meta-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      min-width: 0;
+      font-size: 0.76rem;
+      line-height: 1.3;
+      color: #f3e8ff;
+      text-align: right;
+    }
+
+    .live-meta-stack .live-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .live-meta-stack input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      min-height: 14px;
+      margin: 0;
+      padding: 0;
+    }
+
+    #lastSyncText {
+      font-size: 0.72rem;
+      opacity: 0.9;
+      overflow-wrap: anywhere;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      background: var(--card);
+      color: var(--plum-dark);
+      border: 1px solid var(--lavender-border);
+      box-shadow: 0 3px 10px rgba(107, 33, 168, 0.05);
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #4c1d95, #7e22ce);
+      color: #fff;
+      border-color: #6b21a8;
+      box-shadow: 0 6px 16px rgba(76, 29, 149, 0.2);
+    }
+
+    .tab-section {
+      display: none;
+      min-width: 0;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .floral-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 6px 0 16px;
+      color: var(--plum);
+      opacity: 0.85;
+    }
+
+    .floral-divider::before,
+    .floral-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--lavender-border), var(--gold), var(--lavender-border), transparent);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--lavender-border);
+      border-top: 3px solid var(--plum-mid);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(107, 33, 168, 0.06);
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--plum);
+    }
+
+    .stat-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .charts-grid .panel {
+      margin-bottom: 0;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 300px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--lavender-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 14px rgba(107, 33, 168, 0.06);
+      margin-bottom: 18px;
+      min-width: 0;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 1.06rem;
+      color: var(--plum-dark);
+    }
+
+    .period-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      background: var(--lavender-soft);
+      color: var(--plum-dark);
+      border: 1px solid var(--lavender-border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .hadir-counter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .counter-chip {
+      background: var(--lavender-soft);
+      border: 1px solid var(--lavender-border);
+      color: var(--plum-dark);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .counter-chip.hadir-chip {
+      background: #ede9fe;
+      color: #5b21b6;
+      border-color: #c4b5fd;
+    }
+
+    .counter-chip.absen-chip {
+      background: #ffe4e6;
+      color: #be123c;
+      border-color: #fda4af;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    input[type="text"], input[type="password"], input[type="date"], select, button, textarea {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #d8b4fe;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      max-width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #c084fc;
+      border-color: var(--plum-mid);
+    }
+
+    button:focus-visible {
+      outline: 2px solid #c084fc;
+      outline-offset: 2px;
+    }
+
+    textarea.wa-preview {
+      width: 100%;
+      min-height: 210px;
+      background: #fdfaff;
+      border: 1px solid var(--lavender-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .wa-collapsible-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wa-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .wa-shortcut-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #581c87, #7e22ce);
+      color: #fff;
+      border: 1px solid #d8b4fe;
+    }
+
+    .wa-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--lavender-soft);
+      color: var(--plum-dark);
+      border: 1px solid var(--lavender-border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .wa-toggle-arrow {
+      display: inline-block;
+      transition: transform 0.2s ease;
+      font-size: 0.82rem;
+    }
+
+    .wa-toggle-btn[aria-expanded="true"] .wa-toggle-arrow {
+      transform: rotate(180deg);
+    }
+
+    .wa-body {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--lavender-border);
+    }
+
+    .wa-body.open {
+      display: block;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      background: linear-gradient(135deg, #6b21a8, #7e22ce);
+      color: #fff;
+      border: none;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    button:hover { opacity: 0.95; }
+    button:active { transform: scale(0.99); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    button.secondary {
+      background: var(--lavender-soft);
+      color: var(--plum-dark);
+      border: 1px solid var(--lavender-border);
+    }
+
+    button.wa-btn {
+      background: linear-gradient(135deg, #581c87, #7e22ce);
+      color: #fff;
+      border: 1px solid #d8b4fe;
+    }
+
+    button.btn-hadir {
+      background: #f3e8ff;
+      color: #581c87;
+      border: 1px solid #d8b4fe;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      min-height: 36px;
+    }
+
+    button.btn-hadir.active {
+      background: #7e22ce;
+      color: #fff;
+      border-color: #7e22ce;
+    }
+
+    button.btn-absen {
+      background: #ffe4e6;
+      color: #be123c;
+      border: 1px solid #fda4af;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      min-height: 36px;
+    }
+
+    button.btn-absen.active {
+      background: #e11d48;
+      color: #fff;
+      border-color: #e11d48;
+    }
+
+    .btn-auto {
+      width: auto;
+    }
+
+    .input-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 8px;
+      padding: 11px 12px;
+      border: 1px solid var(--lavender-border);
+      border-radius: 12px;
+      background: #fdfaff;
+      font-size: 0.95rem;
+      min-width: 0;
+    }
+
+    .input-actions {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .input-actions button {
+      flex: 1;
+      width: auto;
+      min-width: 0;
+    }
+
+    .input-name-label {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-weight: 600;
+    }
+
+    .login-box {
+      max-width: 440px;
+      margin: 12px auto;
+      background: #fdfaff;
+      border: 1px solid var(--lavender-border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .login-box h3 {
+      margin: 0 0 6px;
+      color: var(--plum-dark);
+      font-size: 1.08rem;
+    }
+
+    .login-box p {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .login-box input[type="password"] {
+      width: 100%;
+    }
+
+    .login-box .remember-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .login-box button {
+      width: 100%;
+    }
+
+    .login-error {
+      color: var(--err-text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 20px;
+    }
+
+    .sticky-save-bar {
+      display: none;
+    }
+
+    .mobile-daily-cards {
+      display: none;
+    }
+
+    .daily-card {
+      border: 1px solid var(--lavender-border);
+      background: #fdfaff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .daily-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .daily-card-date {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--plum-dark);
+    }
+
+    .daily-card-counts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .daily-toggle-btn {
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 12px;
+      min-height: 38px;
+      font-size: 0.86rem;
+      border-radius: 9px;
+      background: var(--lavender-soft);
+      color: var(--plum-dark);
+      border: 1px solid var(--lavender-border);
+    }
+
+    .daily-card-detail {
+      display: none;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--lavender-border);
+      font-size: 0.88rem;
+      color: var(--text);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .daily-card-detail.open {
+      display: block;
+    }
+
+    .daily-card-detail p {
+      margin: 4px 0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-width: 100%;
+      border: 1px solid var(--lavender-border);
+      border-radius: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 640px;
+    }
+
+    th, td {
+      padding: 8px 9px;
+      border-bottom: 1px solid #f3e8ff;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f3e8ff;
+      color: var(--plum-dark);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th.sortable:hover {
+      background: #e9d5ff;
+    }
+
+    .sort-arrow {
+      margin-left: 4px;
+      font-size: 0.75rem;
+      color: var(--plum);
+    }
+
+    td.sticky-col, th.sticky-col {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 1;
+      font-weight: 600;
+    }
+
+    th.sticky-col {
+      background: #e9d5ff;
+      z-index: 3;
+    }
+
+    tr:hover td { background: #faf5ff; }
+    tr:hover td.sticky-col { background: #f3e8ff; }
+
+    .mark-hadir {
+      display: inline-block;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 7px;
+    }
+
+    .mark-absen {
+      display: inline-block;
+      background: var(--err-bg);
+      color: var(--err-text);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 7px;
+    }
+
+    .pct-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .pct-high { background: var(--ok-bg); color: var(--ok-text); }
+    .pct-mid  { background: var(--warn-bg); color: var(--warn-text); }
+    .pct-low  { background: var(--err-bg); color: var(--err-text); }
+
+    .error-box {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid #fda4af;
+      padding: 12px 15px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: none;
+      font-size: 0.9rem;
+      overflow-wrap: anywhere;
+    }
+
+    .status-msg {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--plum);
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 1200px) {
+      .input-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .container {
+        padding-top: max(14px, var(--safe-top));
+      }
+
+      .chart-box {
+        height: 270px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .input-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .charts-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .charts-grid .panel {
+        margin-bottom: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 10px;
+        padding-left: max(10px, var(--safe-left));
+        padding-right: max(10px, var(--safe-right));
+        padding-top: max(10px, var(--safe-top));
+        padding-bottom: calc(24px + var(--safe-bottom));
+      }
+
+      #adminSection.active .container,
+      body.admin-unlocked .container {
+        padding-bottom: calc(86px + var(--safe-bottom));
+      }
+
+      .header-card {
+        padding: 14px 15px;
+        border-radius: 14px;
+      }
+
+      .header-sub {
+        font-size: 0.82rem;
+      }
+
+      .floral-corner,
+      .floral-left {
+        width: 80px;
+        height: 80px;
+        opacity: 0.2;
+      }
+
+      .tab-btn {
+        padding: 10px 8px;
+        font-size: 0.86rem;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .stat-card {
+        padding: 12px;
+      }
+
+      .stat-value {
+        font-size: 1.32rem;
+      }
+
+      .chart-box {
+        height: 230px;
+      }
+
+      .panel {
+        padding: 14px;
+        border-radius: 14px;
+      }
+
+      .panel-title {
+        font-size: 1rem;
+      }
+
+      .toolbar,
+      .toolbar-left {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 8px;
+      }
+
+      input[type="text"],
+      input[type="password"],
+      input[type="date"],
+      select,
+      textarea {
+        width: 100%;
+        min-height: 44px;
+        font-size: 16px;
+        padding: 10px 12px;
+      }
+
+      button {
+        width: 100%;
+        min-height: 44px;
+        font-size: 0.94rem;
+        padding: 10px 12px;
+      }
+
+      /* Kembalikan tombol REFRESH agar tetap ringkas di kiri */
+      .btn-refresh-sm {
+        width: auto;
+        min-height: 32px;
+        padding: 5px 11px;
+        font-size: 0.76rem;
+      }
+
+      .wa-header-actions {
+        width: 100%;
+        display: flex;
+        gap: 8px;
+      }
+
+      .wa-shortcut-btn,
+      .wa-toggle-btn {
+        flex: 1;
+        width: auto;
+        min-height: 40px;
+        justify-content: center;
+        font-size: 0.84rem;
+        padding: 8px 10px;
+      }
+
+      .btn-row {
+        flex-direction: row;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .btn-row button {
+        flex: 1 1 calc(50% - 8px);
+        width: auto;
+        min-width: 0;
+      }
+
+      .btn-auto {
+        width: 100%;
+      }
+
+      .input-list {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .input-row {
+        flex-direction: row;
+        align-items: center;
+        padding: 12px;
+        font-size: 1.02rem;
+      }
+
+      .input-actions {
+        width: auto;
+        flex-shrink: 0;
+      }
+
+      .input-actions button {
+        flex: 0 0 auto;
+        width: auto;
+        min-height: 42px;
+        padding: 7px 12px;
+        font-size: 0.88rem;
+      }
+
+      #savePostBtn {
+        display: none;
+      }
+
+      .tab-section.active .sticky-save-bar.unlocked-bar {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.97);
+        border-top: 1px solid var(--lavender-border);
+        box-shadow: 0 -6px 20px rgba(76, 29, 149, 0.15);
+        padding: 10px 12px;
+        padding-bottom: calc(10px + var(--safe-bottom));
+        padding-left: max(12px, var(--safe-left));
+        padding-right: max(12px, var(--safe-right));
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        backdrop-filter: blur(6px);
+      }
+
+      .sticky-save-summary {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--plum-dark);
+        line-height: 1.25;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .sticky-save-bar button {
+        width: auto;
+        min-width: 135px;
+        min-height: 42px;
+        font-size: 0.9rem;
+        padding: 8px 14px;
+      }
+
+      .mobile-daily-cards {
+        display: block;
+      }
+
+      .desktop-matrix-wrap {
+        display: none;
+      }
+
+      table {
+        min-width: 540px;
+        font-size: 0.84rem;
+      }
+
+      th, td {
+        padding: 7px 6px;
+      }
+
+      table.tbl-summary {
+        min-width: 0;
+      }
+
+      table.tbl-summary td.sticky-col {
+        white-space: normal;
+        min-width: 110px;
+        max-width: 160px;
+      }
+
+      textarea.wa-preview {
+        min-height: 180px;
+        font-size: 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        font-size: 14px;
+      }
+
+      .stat-label {
+        font-size: 0.7rem;
+      }
+
+      .stat-value {
+        font-size: 1.2rem;
+      }
+
+      .stat-note {
+        font-size: 0.74rem;
+      }
+
+      .col-hide-xs {
+        display: none;
+      }
+
+      .counter-chip {
+        flex: 1 1 100%;
+        text-align: center;
+      }
+
+      .input-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .input-actions {
+        width: 100%;
+      }
+
+      .input-actions button {
+        flex: 1;
+        width: auto;
+        min-height: 44px;
+      }
+
+      .btn-row button {
+        flex-basis: 100%;
+      }
+
+      .sticky-save-bar button {
+        min-width: 120px;
+      }
+
+      .daily-card-counts {
+        width: 100%;
+      }
+
+      .chart-box {
+        height: 210px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tab-btn {
+        font-size: 0.8rem;
+        padding: 9px 6px;
+      }
+
+      .header-card h1 {
+        font-size: 0.98rem;
+      }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) {
+      .chart-box {
+        height: 220px;
+      }
+
+      .tab-section.active .sticky-save-bar.unlocked-bar {
+        padding-top: 6px;
+        padding-bottom: calc(6px + var(--safe-bottom));
+      }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .toolbar, .live-bar, .tab-bar, .sticky-save-bar, #adminSection, #waPanel, button, .floral-divider { display: none !important; }
+      .panel, .stat-card, .header-card { box-shadow: none; break-inside: avoid; }
+      .desktop-matrix-wrap { display: block !important; }
+      .mobile-daily-cards { display: none !important; }
+      .col-hide-xs { display: table-cell !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <svg class="floral-corner" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M145 15 C110 30, 95 55, 85 90" stroke="#f5d0fe" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="118" cy="36" rx="14" ry="7" transform="rotate(-25 118 36)" fill="#e879f9"/>
+        <ellipse cx="102" cy="58" rx="14" ry="7" transform="rotate(-40 102 58)" fill="#f0abfc"/>
+        <circle cx="136" cy="24" r="14" fill="#fae8ff"/>
+        <circle cx="150" cy="38" r="14" fill="#f5d0fe"/>
+        <circle cx="136" cy="52" r="14" fill="#e9d5ff"/>
+        <circle cx="122" cy="38" r="14" fill="#f3e8ff"/>
+        <circle cx="136" cy="38" r="7" fill="#fde047"/>
+      </svg>
+
+      <svg class="floral-left" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="42" cy="96" r="15" fill="#f3e8ff"/>
+        <circle cx="60" cy="110" r="15" fill="#e9d5ff"/>
+        <circle cx="42" cy="124" r="15" fill="#f5d0fe"/>
+        <circle cx="24" cy="110" r="15" fill="#fae8ff"/>
+        <circle cx="42" cy="110" r="7" fill="#fde047"/>
+        <path d="M58 92 C78 74, 98 66, 122 64" stroke="#f5d0fe" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="header-top">
+        <div class="title-row">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="16" cy="8" r="5" fill="#f5d0fe"/>
+            <circle cx="23.5" cy="13.5" r="5" fill="#e9d5ff"/>
+            <circle cx="20.5" cy="22.5" r="5" fill="#fae8ff"/>
+            <circle cx="11.5" cy="22.5" r="5" fill="#f3e8ff"/>
+            <circle cx="8.5" cy="13.5" r="5" fill="#e879f9"/>
+            <circle cx="16" cy="16" r="4.2" fill="#fde047"/>
+          </svg>
+          <h1>LAPORAN HALAQOH TAHSIN ONLINE AL WALIDAYNI 4</h1>
+        </div>
+
+        <div class="mentor-row">
+          <p class="header-sub">Pengajar: <strong>Titin Sumarni</strong> &bull; Format Baru</p>
+          <span class="live-pulse-indicator" id="syncBadge" title="Status sinkronisasi realtime">
+            <span class="pulse-dot" id="pulseDot"></span>
+            <span id="syncLabelText">Realtime</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="live-bar">
+        <button type="button" id="refreshBtn" class="btn-refresh-sm">REFRESH</button>
+        <div class="live-meta-stack">
+          <label class="live-label">
+            <input type="checkbox" id="autoRefreshChk" />
+            Auto refresh tiap 30 detik
+          </label>
+          <span id="lastSyncText">Terakhir diperbarui: -</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Utama: Dashboard Jamaah Umum & Halaman Admin (Input + Kirim WA) -->
+    <div class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn active" id="tabMonitorBtn" role="tab" aria-selected="true" onclick="switchTab('monitor')">
+        Dashboard Jamaah
+      </button>
+      <button type="button" class="tab-btn" id="tabAdminBtn" role="tab" aria-selected="false" onclick="switchTab('admin')">
+        Admin (Input &amp; WA)
+      </button>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <!-- DASHBOARD JAMAAH UMUM -->
+    <div class="tab-section active" id="monitorSection">
+      <div class="panel">
+        <h2 class="panel-title">Filter Periode Bulan &amp; Tahun</h2>
+        <div class="toolbar" style="margin-bottom:0;">
+          <div class="toolbar-left">
+            <label for="monthFilter"><strong>Bulan:</strong></label>
+            <select id="monthFilter">
+              <option value="all">Semua Bulan</option>
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Maret</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Juni</option>
+              <option value="07">Juli</option>
+              <option value="08">Agustus</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+
+            <label for="yearFilter"><strong>Tahun:</strong></label>
+            <select id="yearFilter">
+              <option value="all">Semua Tahun</option>
+            </select>
+
+            <button type="button" class="secondary" id="resetPeriodBtn">Tampilkan Semua Periode</button>
+          </div>
+          <span class="period-banner" id="activePeriodBadge" style="margin-bottom:0;">Periode: Semua Data</span>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="charts-grid">
+        <div class="panel">
+          <h2 class="panel-title">Grafik Total Kehadiran (√) per Peserta</h2>
+          <div class="chart-box" id="hadirChartBox"><canvas id="hadirChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <h2 class="panel-title">Proporsi Hadir (√) vs Absen (x)</h2>
+          <div class="chart-box"><canvas id="proporsiChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Grafik Kehadiran per Tanggal (Terfilter Bulan &amp; Tahun)</h2>
+        <div class="period-banner" id="chartPeriodLabel">Periode: Semua Data</div>
+        <div class="chart-box"><canvas id="harianChart"></canvas></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Rekap Kehadiran per Peserta</h2>
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="text" id="searchInput" placeholder="Cari nama peserta..." />
+            <select id="filterStatus">
+              <option value="all">Semua Peserta</option>
+              <option value="high">Kehadiran Tinggi (&ge; 80%)</option>
+              <option value="mid">Kehadiran Sedang (50%–79%)</option>
+              <option value="low">Perlu Perhatian (&lt; 50%)</option>
+            </select>
+
+            <label for="sortField"><strong>Urutkan:</strong></label>
+            <select id="sortField">
+              <option value="no">Urutan No (Awal)</option>
+              <option value="nama">Nama Peserta</option>
+              <option value="hadir">Total Hadir (√)</option>
+              <option value="pct">Persentase Kehadiran (%)</option>
+            </select>
+
+            <button type="button" class="secondary" id="sortDirBtn" title="Ubah arah urutan">Turun (▼)</button>
+          </div>
+          <div class="toolbar-left btn-row">
+            <button type="button" class="secondary" id="resetBtn">Reset Filter</button>
+            <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tbl-summary">
+            <thead id="summaryHead"></thead>
+            <tbody id="summaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Log Harian (Tanggal di Baris, Nama di Kolom)</h2>
+        <div class="period-banner" id="tablePeriodLabel">Periode: Semua Data</div>
+
+        <div class="mobile-daily-cards" id="mobileDailyCards"></div>
+
+        <div class="table-wrap desktop-matrix-wrap">
+          <table>
+            <thead id="matrixHead"></thead>
+            <tbody id="matrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALAMAN ADMIN (LOGIN PASSWORD + INPUT ABSEN + KIRIM WA) -->
+    <div class="tab-section" id="adminSection">
+      <div class="panel" id="adminLoginPanel">
+        <div class="login-box">
+          <h3>Login Admin Halaqoh</h3>
+          <p>Halaman input absen per tanggal, penambahan peserta, dan kirim laporan WhatsApp khusus untuk admin/pengajar.</p>
+          <input type="password" id="adminPasswordInput" placeholder="Masukkan password admin..." />
+          <label class="remember-label">
+            <input type="checkbox" id="rememberAdminChk" checked />
+            Ingat sesi admin di perangkat ini
+          </label>
+          <button type="button" id="adminLoginBtn">Masuk Halaman Admin</button>
+          <div class="login-error" id="adminLoginError"></div>
+        </div>
+      </div>
+
+      <div id="adminWorkspace" style="display:none;">
+        <div class="panel" id="inputPanel">
+          <div class="toolbar">
+            <h2 class="panel-title" style="margin:0;">Input Absen per Tanggal</h2>
+            <button type="button" class="secondary btn-auto" id="adminLogoutBtn">Kunci / Keluar Admin</button>
+          </div>
+
+          <div class="hadir-counter-bar">
+            <span class="counter-chip hadir-chip" id="draftHadirCount">Peserta Hadir (√): 0</span>
+            <span class="counter-chip absen-chip" id="draftAbsenCount">Peserta Absen (x): 0</span>
+            <span class="counter-chip" id="draftTotalCount">Total Peserta: 0</span>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <label for="tanggalInput"><strong>Tanggal Sesi:</strong></label>
+              <input type="date" id="tanggalInput" />
+              <input type="text" id="inputSearchName" placeholder="Cari nama di daftar input..." />
+              <div class="btn-row">
+                <button type="button" class="secondary" id="clearInputSearchBtn">Hapus Cari</button>
+                <button type="button" class="secondary" id="allHadirBtn">Set Semua Hadir (√)</button>
+                <button type="button" class="secondary" id="clearDayBtn">Kosongkan Pilihan</button>
+              </div>
+            </div>
+            <div class="toolbar-left">
+              <span class="status-msg" id="saveStatus"></span>
+              <div class="btn-row">
+                <button type="button" class="secondary" id="copySelectedDateBtn">Salin Rekap Tanggal Ini</button>
+                <button type="button" id="savePostBtn">SIMPAN ABSENSI</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar" style="padding-top:10px;border-top:1px solid var(--lavender-border);">
+            <div class="toolbar-left">
+              <label for="newParticipantName"><strong>Tambah Peserta Baru:</strong></label>
+              <input type="text" id="newParticipantName" placeholder="Ketik nama peserta baru..." />
+              <button type="button" class="secondary" id="addParticipantBtn">+ Tambah ke Kolom Kanan</button>
+            </div>
+            <span class="status-msg" id="addParticipantStatus"></span>
+          </div>
+
+          <div class="input-list" id="inputList"></div>
+        </div>
+
+        <!-- Panel WhatsApp dengan Filter Bulan & Tahun, Shortcut Salin WA, dan Toggle Panah -->
+        <div class="panel" id="waPanel">
+          <div class="wa-collapsible-header">
+            <h2 class="panel-title" style="margin:0;">Ringkasan Laporan Bulanan untuk WhatsApp</h2>
+            <div class="wa-header-actions">
+              <button type="button" class="wa-shortcut-btn" id="quickCopyWaBtn">Salin WA</button>
+              <button type="button" class="wa-toggle-btn" id="waToggleBtn" aria-expanded="false" aria-controls="waSummaryBody">
+                <span id="waToggleLabel">Teks WA</span>
+                <span class="wa-toggle-arrow" aria-hidden="true">▼</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="status-msg" id="copyStatus" style="margin-top:8px;"></div>
+
+          <div class="wa-body" id="waSummaryBody">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <label for="waMonthFilter"><strong>Bulan:</strong></label>
+                <select id="waMonthFilter">
+                  <option value="all">Semua Bulan</option>
+                  <option value="01">Januari</option>
+                  <option value="02">Februari</option>
+                  <option value="03">Maret</option>
+                  <option value="04">April</option>
+                  <option value="05">Mei</option>
+                  <option value="06">Juni</option>
+                  <option value="07">Juli</option>
+                  <option value="08">Agustus</option>
+                  <option value="09">September</option>
+                  <option value="10">Oktober</option>
+                  <option value="11">November</option>
+                  <option value="12">Desember</option>
+                </select>
+
+                <label for="waYearFilter"><strong>Tahun:</strong></label>
+                <select id="waYearFilter">
+                  <option value="all">Semua Tahun</option>
+                </select>
+
+                <span class="period-banner" id="waPeriodBadge" style="margin-bottom:0;">Periode: Semua Data</span>
+              </div>
+              <div class="toolbar-left btn-row">
+                <button type="button" class="secondary" id="regenWaBtn">Perbarui Teks</button>
+                <button type="button" class="wa-btn" id="copyWaBtn">Salin Ringkasan WhatsApp</button>
+                <button type="button" class="secondary" id="openWaBtn">Buka di WhatsApp</button>
+              </div>
+            </div>
+            <textarea class="wa-preview" id="waSummaryText" aria-label="Pratinjau ringkasan laporan bulanan WhatsApp"></textarea>
+          </div>
+        </div>
+
+        <div class="sticky-save-bar" id="stickySaveBar">
+          <div class="sticky-save-summary" id="stickySaveSummary">Hadir: 0 | Absen: 0</div>
+          <button type="button" id="stickySaveBtn">SIMPAN ABSENSI</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="floral-divider">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="12" cy="6" r="3.5" fill="#c084fc"/>
+        <circle cx="17.7" cy="10.1" r="3.5" fill="#d8b4fe"/>
+        <circle cx="15.5" cy="16.9" r="3.5" fill="#e9d5ff"/>
+        <circle cx="8.5" cy="16.9" r="3.5" fill="#d8b4fe"/>
+        <circle cx="6.3" cy="10.1" r="3.5" fill="#c084fc"/>
+        <circle cx="12" cy="12" r="2.8" fill="#eab308"/>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQlCE8KcLWY0I-Vet9wvAwRFHTc6CRC5y0sveF_CQuCAR5RwRsYK9oitjU7lnCftggVg/exec";
+    const ADMIN_PASSWORD = "alwalidayni4";
+    const ADMIN_STORAGE_KEY = "alwalidayni4_admin_unlocked_v1";
+
+    const MONTH_NAMES = {
+      "01": "Januari",
+      "02": "Februari",
+      "03": "Maret",
+      "04": "April",
+      "05": "Mei",
+      "06": "Juni",
+      "07": "Juli",
+      "08": "Agustus",
+      "09": "September",
+      "10": "Oktober",
+      "11": "November",
+      "12": "Desember"
+    };
+
+    let dashboardData = { names: [], sessions: [], participants: [] };
+    let draftByName = {};
+    let hadirChartInstance = null;
+    let proporsiChartInstance = null;
+    let harianChartInstance = null;
+    let autoTimer = null;
+    let hasInitializedPeriod = false;
+    let activeTab = "monitor";
+    let isAdminAuthenticated = false;
+    const expandedCardsByDate = {};
+
+    let sortField = "no";
+    let sortDir = "asc";
+
+    const mobileQuery = window.matchMedia("(max-width: 768px)");
+
+    function isMobile() {
+      return mobileQuery.matches;
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function setSyncStatus(mode, labelText) {
+      const dot = document.getElementById("pulseDot");
+      const label = document.getElementById("syncLabelText");
+      label.textContent = labelText || "Realtime";
+      dot.classList.toggle("error", mode === "error");
+    }
+
+    function toggleWaSection() {
+      const btn = document.getElementById("waToggleBtn");
+      const body = document.getElementById("waSummaryBody");
+      const isOpen = body.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) {
+        refreshWhatsAppPreview();
+      }
+    }
+
+    function initAdminAuthState() {
+      try {
+        if (localStorage.getItem(ADMIN_STORAGE_KEY) === "1" || sessionStorage.getItem(ADMIN_STORAGE_KEY) === "1") {
+          isAdminAuthenticated = true;
+        }
+      } catch (_) {}
+      renderAdminAuthView();
+    }
+
+    function renderAdminAuthView() {
+      const loginPanel = document.getElementById("adminLoginPanel");
+      const workspace = document.getElementById("adminWorkspace");
+      const stickyBar = document.getElementById("stickySaveBar");
+
+      document.body.classList.toggle("admin-unlocked", isAdminAuthenticated);
+
+      if (isAdminAuthenticated) {
+        loginPanel.style.display = "none";
+        workspace.style.display = "block";
+        stickyBar.classList.add("unlocked-bar");
+        renderInputForm();
+        refreshWhatsAppPreview();
+      } else {
+        loginPanel.style.display = "block";
+        workspace.style.display = "none";
+        stickyBar.classList.remove("unlocked-bar");
+      }
+    }
+
+    function handleAdminLogin() {
+      const inputEl = document.getElementById("adminPasswordInput");
+      const errEl = document.getElementById("adminLoginError");
+      const remember = document.getElementById("rememberAdminChk").checked;
+      const val = String(inputEl.value || "");
+
+      if (val === ADMIN_PASSWORD) {
+        isAdminAuthenticated = true;
+        errEl.textContent = "";
+        inputEl.value = "";
+        try {
+          if (remember) {
+            localStorage.setItem(ADMIN_STORAGE_KEY, "1");
+          } else {
+            sessionStorage.setItem(ADMIN_STORAGE_KEY, "1");
+          }
+        } catch (_) {}
+        renderAdminAuthView();
+      } else {
+        errEl.textContent = "Password admin salah. Silakan coba kembali.";
+      }
+    }
+
+    function handleAdminLogout() {
+      isAdminAuthenticated = false;
+      try {
+        localStorage.removeItem(ADMIN_STORAGE_KEY);
+        sessionStorage.removeItem(ADMIN_STORAGE_KEY);
+      } catch (_) {}
+      renderAdminAuthView();
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName === "admin" ? "admin" : "monitor";
+      const isAdmin = activeTab === "admin";
+
+      document.getElementById("monitorSection").classList.toggle("active", !isAdmin);
+      document.getElementById("adminSection").classList.toggle("active", isAdmin);
+
+      const monitorBtn = document.getElementById("tabMonitorBtn");
+      const adminBtn = document.getElementById("tabAdminBtn");
+      monitorBtn.classList.toggle("active", !isAdmin);
+      adminBtn.classList.toggle("active", isAdmin);
+      monitorBtn.setAttribute("aria-selected", String(!isAdmin));
+      adminBtn.setAttribute("aria-selected", String(isAdmin));
+
+      if (!isAdmin) {
+        renderCharts();
+        renderSummaryTable();
+        renderMatrixTable(getFilteredSessions());
+        renderMobileDailyCards(getFilteredSessions());
+      } else {
+        renderAdminAuthView();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function initDateInput() {
+      const inp = document.getElementById("tanggalInput");
+      if (!inp.value) inp.value = getTodayDateString();
+      inp.addEventListener("change", syncDraftFromSelectedDate);
+    }
+
+    function updateDraftCounters() {
+      const names = dashboardData.names || [];
+      let hadirCount = 0;
+      let absenCount = 0;
+      names.forEach((n) => {
+        if (draftByName[n] === "√") hadirCount++;
+        else if (draftByName[n] === "x") absenCount++;
+      });
+      document.getElementById("draftHadirCount").textContent = `Peserta Hadir (√): ${hadirCount}`;
+      document.getElementById("draftAbsenCount").textContent = `Peserta Absen (x): ${absenCount}`;
+      document.getElementById("draftTotalCount").textContent = `Total Peserta: ${names.length}`;
+      document.getElementById("stickySaveSummary").textContent = `Hadir: ${hadirCount} (√) • Absen: ${absenCount} (x)`;
+    }
+
+    async function copySelectedDateSummary() {
+      const tanggal = document.getElementById("tanggalInput").value || getTodayDateString();
+      const statusEl = document.getElementById("saveStatus");
+      const names = dashboardData.names || [];
+
+      const hadirNames = [];
+      const absenNames = [];
+
+      names.forEach((nama) => {
+        const st = draftByName[nama] || "";
+        if (st === "√") hadirNames.push(nama);
+        else if (st === "x") absenNames.push(nama);
+      });
+
+      const summaryText = [
+        `*REKAP KEHADIRAN HARIAN — AL WALIDAYNI 4*`,
+        `Pengajar: *Titin Sumarni*`,
+        `Tanggal: *${tanggal}*`,
+        `Hadir (√): *${hadirNames.length}* | Absen (x): *${absenNames.length}*`,
+        ``,
+        `*Hadir (√):*`,
+        hadirNames.length > 0 ? hadirNames.map((n, i) => `${i + 1}. ${n}`).join("\n") : "-",
+        ``,
+        `*Tidak Hadir (x):*`,
+        absenNames.length > 0 ? absenNames.map((n, i) => `${i + 1}. ${n}`).join("\n") : "-"
+      ].join("\n");
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(summaryText);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = summaryText;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+        statusEl.textContent = `Rekap tanggal ${tanggal} berhasil disalin!`;
+        setTimeout(() => { statusEl.textContent = ""; }, 3500);
+      } catch (_) {
+        statusEl.textContent = "Gagal menyalin rekap tanggal.";
+      }
+    }
+
+    function addNewParticipantToRightColumn() {
+      const inputEl = document.getElementById("newParticipantName");
+      const statusEl = document.getElementById("addParticipantStatus");
+      const cleanName = String(inputEl.value || "").trim();
+
+      if (!cleanName) {
+        statusEl.textContent = "Masukkan nama peserta baru terlebih dahulu.";
+        return;
+      }
+
+      const exists = (dashboardData.names || []).some(
+        (n) => String(n || "").trim().toLowerCase() === cleanName.toLowerCase()
+      );
+      if (exists) {
+        statusEl.textContent = `Nama "${cleanName}" sudah ada di daftar.`;
+        return;
+      }
+
+      dashboardData.names.push(cleanName);
+      dashboardData.participants.push({
+        no: dashboardData.names.length,
+        nama: cleanName,
+        hadir: 0,
+        absen: 0,
+        terisi: 0,
+        pct: 0,
+        history: []
+      });
+      draftByName[cleanName] = "";
+
+      inputEl.value = "";
+      statusEl.textContent = `"${cleanName}" ditambahkan ke kolom paling kanan. Klik SIMPAN ABSENSI untuk menyimpan ke sheet.`;
+      renderInputForm();
+    }
+
+    function populateYearOptions(sessions) {
+      const mainMonth = document.getElementById("monthFilter");
+      const waMonth = document.getElementById("waMonthFilter");
+      const mainYear = document.getElementById("yearFilter");
+      const waYear = document.getElementById("waYearFilter");
+
+      const prevMainYear = mainYear.value;
+      const years = new Set();
+
+      (sessions || []).forEach((s) => {
+        const match = String(s.tanggal || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (match) years.add(match[1]);
+      });
+
+      const currentYear = String(new Date().getFullYear());
+      years.add(currentYear);
+
+      const sortedYears = Array.from(years).sort().reverse();
+      const optionsHtml = `<option value="all">Semua Tahun</option>` + sortedYears.map((y) => `<option value="${y}">${y}</option>`).join("");
+
+      mainYear.innerHTML = optionsHtml;
+      waYear.innerHTML = optionsHtml;
+
+      if (prevMainYear && Array.from(mainYear.options).some((o) => o.value === prevMainYear)) {
+        mainYear.value = prevMainYear;
+        waYear.value = prevMainYear;
+      } else if (!hasInitializedPeriod && sessions && sessions.length > 0) {
+        const latestMatch = String(sessions[sessions.length - 1].tanggal || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (latestMatch) {
+          mainYear.value = latestMatch[1];
+          waYear.value = latestMatch[1];
+          mainMonth.value = latestMatch[2];
+          waMonth.value = latestMatch[2];
+        }
+        hasInitializedPeriod = true;
+      } else {
+        waYear.value = mainYear.value;
+      }
+
+      waMonth.value = mainMonth.value;
+    }
+
+    function getSessionsByMonthYear(monthVal, yearVal) {
+      return (dashboardData.sessions || []).filter((s) => {
+        const match = String(s.tanggal || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!match) return monthVal === "all" && yearVal === "all";
+        const y = match[1];
+        const m = match[2];
+        if (yearVal !== "all" && y !== yearVal) return false;
+        if (monthVal !== "all" && m !== monthVal) return false;
+        return true;
+      });
+    }
+
+    function getFilteredSessions() {
+      const monthVal = document.getElementById("monthFilter").value;
+      const yearVal = document.getElementById("yearFilter").value;
+      return getSessionsByMonthYear(monthVal, yearVal);
+    }
+
+    function getWaFilteredSessions() {
+      const monthVal = document.getElementById("waMonthFilter").value;
+      const yearVal = document.getElementById("waYearFilter").value;
+      return getSessionsByMonthYear(monthVal, yearVal);
+    }
+
+    function formatPeriodText(monthVal, yearVal) {
+      const monthText = monthVal === "all" ? "Semua Bulan" : (MONTH_NAMES[monthVal] || monthVal);
+      const yearText = yearVal === "all" ? "Semua Tahun" : yearVal;
+      return `Periode: ${monthText} ${yearText}`;
+    }
+
+    function getPeriodLabelText() {
+      return formatPeriodText(
+        document.getElementById("monthFilter").value,
+        document.getElementById("yearFilter").value
+      );
+    }
+
+    function getWaPeriodLabelText() {
+      return formatPeriodText(
+        document.getElementById("waMonthFilter").value,
+        document.getElementById("waYearFilter").value
+      );
+    }
+
+    function buildWhatsAppSummary(filteredSessions, monthVal, yearVal) {
+      const monthText = monthVal === "all" ? "Semua Bulan" : (MONTH_NAMES[monthVal] || monthVal);
+      const yearText = yearVal === "all" ? "Semua Tahun" : yearVal;
+      const periodeTitle = `${monthText} ${yearText}`;
+
+      const names = dashboardData.names || [];
+      const sessions = filteredSessions || [];
+
+      let totalHadirPeriode = 0;
+      let totalAbsenPeriode = 0;
+      const hadirPerPeserta = {};
+      const absenPerPeserta = {};
+      names.forEach((n) => {
+        hadirPerPeserta[n] = 0;
+        absenPerPeserta[n] = 0;
+      });
+
+      const linesHarian = sessions.map((s) => {
+        let h = 0;
+        let a = 0;
+        names.forEach((n) => {
+          const mark = s.marks ? s.marks[n] : "-";
+          if (mark === "√") {
+            h++;
+            hadirPerPeserta[n]++;
+          } else if (mark === "x") {
+            a++;
+            absenPerPeserta[n]++;
+          }
+        });
+        totalHadirPeriode += h;
+        totalAbsenPeriode += a;
+        return `- ${s.tanggal}: Hadir ${h} (√) | Absen ${a} (x)`;
+      });
+
+      const totalTerisi = totalHadirPeriode + totalAbsenPeriode;
+      const rataPersen = totalTerisi > 0 ? ((totalHadirPeriode / totalTerisi) * 100).toFixed(1) : "0.0";
+
+      const rekapPesertaLines = names.map((n, idx) => {
+        const h = hadirPerPeserta[n] || 0;
+        const a = absenPerPeserta[n] || 0;
+        const t = h + a;
+        const p = t > 0 ? `${Math.round((h / t) * 100)}%` : "0%";
+        return `${idx + 1}. ${n}: ${h}√ / ${a}x (${p})`;
+      });
+
+      return [
+        `*LAPORAN HALAQOH TAHSIN ONLINE AL WALIDAYNI 4*`,
+        `Pengajar / Musyrifah: *Titin Sumarni*`,
+        `Periode: *${periodeTitle}*`,
+        ``,
+        `*Ringkasan Periode:*`,
+        `- Jumlah Peserta: ${names.length}`,
+        `- Jumlah Sesi/Tanggal: ${sessions.length}`,
+        `- Total Hadir (√): ${totalHadirPeriode}`,
+        `- Total Tidak Hadir (x): ${totalAbsenPeriode}`,
+        `- Rata-Rata Kehadiran: ${rataPersen}%`,
+        ``,
+        `*Rincian Per Tanggal:*`,
+        linesHarian.length > 0 ? linesHarian.join("\n") : "- Belum ada data sesi pada periode ini.",
+        ``,
+        `*Rekap Kehadiran Peserta (${periodeTitle}):*`,
+        rekapPesertaLines.length > 0 ? rekapPesertaLines.join("\n") : "- Belum ada data peserta."
+      ].join("\n");
+    }
+
+    function refreshWhatsAppPreview() {
+      const monthVal = document.getElementById("waMonthFilter").value;
+      const yearVal = document.getElementById("waYearFilter").value;
+      const filtered = getWaFilteredSessions();
+      document.getElementById("waPeriodBadge").textContent = getWaPeriodLabelText();
+      document.getElementById("waSummaryText").value = buildWhatsAppSummary(filtered, monthVal, yearVal);
+    }
+
+    async function copyWhatsAppSummary() {
+      refreshWhatsAppPreview();
+      const text = document.getElementById("waSummaryText").value;
+      const statusEl = document.getElementById("copyStatus");
+      if (!text.trim()) return;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.getElementById("waSummaryText");
+          ta.select();
+          document.execCommand("copy");
+        }
+        statusEl.textContent = `Ringkasan (${getWaPeriodLabelText()}) berhasil disalin!`;
+        setTimeout(() => { statusEl.textContent = ""; }, 3500);
+      } catch (err) {
+        statusEl.textContent = "Gagal menyalin otomatis. Silakan salin manual dari kotak teks.";
+      }
+    }
+
+    function openWhatsAppWithText() {
+      refreshWhatsAppPreview();
+      const text = document.getElementById("waSummaryText").value;
+      if (!text.trim()) return;
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function updatePeriodLabels() {
+      const label = getPeriodLabelText();
+      document.getElementById("activePeriodBadge").textContent = label;
+      document.getElementById("chartPeriodLabel").textContent = label;
+      document.getElementById("tablePeriodLabel").textContent = label;
+    }
+
+    function onPeriodFilterChange() {
+      document.getElementById("waMonthFilter").value = document.getElementById("monthFilter").value;
+      document.getElementById("waYearFilter").value = document.getElementById("yearFilter").value;
+      updatePeriodLabels();
+      renderHarianChart(getFilteredSessions());
+      renderMatrixTable(getFilteredSessions());
+      renderMobileDailyCards(getFilteredSessions());
+      refreshWhatsAppPreview();
+    }
+
+    function syncDraftFromSelectedDate() {
+      const selectedDate = document.getElementById("tanggalInput").value;
+      const foundSession = (dashboardData.sessions || []).find((s) => s.tanggal === selectedDate);
+      draftByName = {};
+      (dashboardData.names || []).forEach((nama) => {
+        const mark = foundSession && foundSession.marks ? foundSession.marks[nama] : "";
+        draftByName[nama] = (mark === "√" || mark === "x") ? mark : "";
+      });
+      renderInputForm();
+    }
+
+    function renderInputForm() {
+      updateDraftCounters();
+      const container = document.getElementById("inputList");
+      const keyword = (document.getElementById("inputSearchName")?.value || "").toLowerCase().trim();
+
+      const list = (dashboardData.participants || []).filter((p) =>
+        String(p.nama || "").toLowerCase().includes(keyword)
+      );
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column:1/-1;text-align:center;padding:16px;color:var(--muted);">
+            Nama peserta "<strong>${escapeHtml(keyword)}</strong>" tidak ditemukan.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((p) => {
+        const cur = draftByName[p.nama] || "";
+        const hadirCls = cur === "√" ? "btn-hadir active" : "btn-hadir";
+        const absenCls = cur === "x" ? "btn-absen active" : "btn-absen";
+        const safeName = escapeHtml(p.nama);
+        return `
+          <div class="input-row">
+            <span class="input-name-label"><strong>${escapeHtml(p.no)}.</strong> ${safeName}</span>
+            <div class="input-actions">
+              <button type="button" class="${hadirCls}" data-nama="${safeName}" data-status="√">Hadir (√)</button>
+              <button type="button" class="${absenCls}" data-nama="${safeName}" data-status="x">Absen (x)</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setDraftStatus(nama, status) {
+      draftByName[nama] = draftByName[nama] === status ? "" : status;
+      renderInputForm();
+    }
+
+    async function submitAbsenPost() {
+      const tanggal = document.getElementById("tanggalInput").value;
+      const btn = document.getElementById("savePostBtn");
+      const stickyBtn = document.getElementById("stickySaveBtn");
+      const statusEl = document.getElementById("saveStatus");
+
+      if (!tanggal) {
+        showError("Silakan pilih tanggal sesi terlebih dahulu.");
+        return;
+      }
+
+      const records = (dashboardData.names || []).map((nama) => ({
+        nama,
+        status: draftByName[nama] || ""
+      }));
+
+      btn.disabled = true;
+      stickyBtn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      stickyBtn.textContent = "Menyimpan...";
+      statusEl.textContent = "Menyimpan baris tanggal & kolom nama ke Google Sheets...";
+      showError("");
+
+      try {
+        const baseUrl = APPS_SCRIPT_URL.split("?")[0];
+        const res = await fetch(baseUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ tanggal, records })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          throw new Error(json.error || "Gagal menyimpan data absensi.");
+        }
+
+        statusEl.textContent = `Tersimpan (${json.updatedCount} peserta, Tanggal ${json.tanggal}).`;
+        document.getElementById("addParticipantStatus").textContent = "";
+        await loadRealtimeData();
+      } catch (err) {
+        statusEl.textContent = "";
+        showError(`Gagal mengirim POST absensi: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        stickyBtn.disabled = false;
+        btn.textContent = "SIMPAN ABSENSI";
+        stickyBtn.textContent = "SIMPAN ABSENSI";
+      }
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("errorBox");
+      box.style.display = msg ? "block" : "none";
+      box.textContent = msg || "";
+    }
+
+    async function loadRealtimeData() {
+      setSyncStatus("sync", "Menyinkronkan...");
+      showError("");
+
+      try {
+        const baseUrl = APPS_SCRIPT_URL.split("?")[0];
+        const res = await fetch(`${baseUrl}?mode=json&t=${Date.now()}`, { cache: "no-store" });
+        const json = await res.json();
+        if (!json.ok) {
+          throw new Error(json.error || "Gagal mengambil data dari Google Sheets.");
+        }
+
+        dashboardData = {
+          names: json.names || [],
+          sessions: json.sessions || [],
+          participants: json.participants || []
+        };
+
+        populateYearOptions(dashboardData.sessions);
+        updatePeriodLabels();
+
+        const waktu = new Date(json.updatedAt || Date.now()).toLocaleString("id-ID");
+        document.getElementById("lastSyncText").textContent = `Terakhir diperbarui: ${waktu}`;
+        setSyncStatus("ok", "Realtime");
+
+        renderStats();
+        syncDraftFromSelectedDate();
+
+        if (activeTab === "monitor") {
+          renderCharts();
+          renderSummaryTable();
+          renderMatrixTable(getFilteredSessions());
+          renderMobileDailyCards(getFilteredSessions());
+        } else {
+          refreshWhatsAppPreview();
+        }
+      } catch (err) {
+        setSyncStatus("error", "Offline / Gagal");
+        showError(`Gagal memuat data realtime: ${err.message}`);
+      }
+    }
+
+    function renderStats() {
+      const peserta = dashboardData.participants || [];
+      const sesi = dashboardData.sessions || [];
+      const totalPeserta = peserta.length;
+      const totalSesi = sesi.length;
+      const totalHadir = peserta.reduce((a, b) => a + (b.hadir || 0), 0);
+      const totalAbsen = peserta.reduce((a, b) => a + (b.absen || 0), 0);
+      const rataPct = totalHadir + totalAbsen > 0
+        ? ((totalHadir / (totalHadir + totalAbsen)) * 100).toFixed(1)
+        : "0.0";
+
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Jumlah Peserta</div>
+          <div class="stat-value">${totalPeserta}</div>
+          <div class="stat-note">Kolom nama aktif</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Baris Tanggal</div>
+          <div class="stat-value">${totalSesi}</div>
+          <div class="stat-note">Pertemuan tercatat</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Hadir (√)</div>
+          <div class="stat-value">${totalHadir}</div>
+          <div class="stat-note">Akumulasi kehadiran</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Rata-Rata Kehadiran</div>
+          <div class="stat-value">${rataPct}%</div>
+          <div class="stat-note">Absen (x): ${totalAbsen}</div>
+        </div>
+      `;
+    }
+
+    function renderHarianChart(filteredSessions) {
+      const mobile = isMobile();
+      const tglLabels = (filteredSessions || []).map((s) => s.tanggal);
+      const hadirPerTgl = (filteredSessions || []).map((s) => s.hadir || 0);
+      const absenPerTgl = (filteredSessions || []).map((s) => s.absen || 0);
+
+      if (harianChartInstance) harianChartInstance.destroy();
+
+      harianChartInstance = new Chart(document.getElementById("harianChart"), {
+        type: "bar",
+        data: {
+          labels: tglLabels,
+          datasets: [
+            {
+              label: "Hadir (√)",
+              data: hadirPerTgl,
+              backgroundColor: "#7e22ce",
+              borderRadius: 5
+            },
+            {
+              label: "Tidak Hadir (x)",
+              data: absenPerTgl,
+              backgroundColor: "#fb7185",
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "top",
+              labels: { boxWidth: mobile ? 10 : 40, font: { size: mobile ? 11 : 12 } }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: {
+                font: { size: mobile ? 9 : 10 },
+                maxRotation: 60,
+                minRotation: mobile ? 45 : 0,
+                autoSkip: true,
+                maxTicksLimit: mobile ? 8 : 20
+              }
+            },
+            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
+          }
+        }
+      });
+    }
+
+    function renderCharts() {
+      const mobile = isMobile();
+      const peserta = dashboardData.participants || [];
+      const labels = peserta.map((p) => p.nama);
+      const hadirData = peserta.map((p) => p.hadir);
+      const totalHadir = peserta.reduce((a, b) => a + (b.hadir || 0), 0);
+      const totalAbsen = peserta.reduce((a, b) => a + (b.absen || 0), 0);
+
+      if (hadirChartInstance) hadirChartInstance.destroy();
+      if (proporsiChartInstance) proporsiChartInstance.destroy();
+
+      const hadirBox = document.getElementById("hadirChartBox");
+      hadirBox.style.height = mobile ? `${Math.max(230, peserta.length * 26 + 60)}px` : "";
+
+      hadirChartInstance = new Chart(document.getElementById("hadirChart"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "Total Hadir (√)",
+            data: hadirData,
+            backgroundColor: "#7e22ce",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: mobile ? "y" : "x",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: mobile
+            ? {
+                x: { beginAtZero: true, ticks: { stepSize: 1 } },
+                y: { ticks: { autoSkip: false, font: { size: 11 } } }
+              }
+            : {
+                x: { ticks: { maxRotation: 65, minRotation: 40, font: { size: 10 } } },
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+              }
+        }
+      });
+
+      proporsiChartInstance = new Chart(document.getElementById("proporsiChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Hadir (√)", "Tidak Hadir (x)"],
+          datasets: [{
+            data: [totalHadir, totalAbsen],
+            backgroundColor: ["#7e22ce", "#e11d48"]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+
+      renderHarianChart(getFilteredSessions());
+    }
+
+    function updateSortControlsUI() {
+      document.getElementById("sortField").value = sortField;
+      const dirBtn = document.getElementById("sortDirBtn");
+      if (sortField === "nama") {
+        dirBtn.textContent = sortDir === "asc" ? "A → Z (▲)" : "Z → A (▼)";
+      } else {
+        dirBtn.textContent = sortDir === "desc" ? "Tertinggi (▼)" : "Terendah (▲)";
+      }
+    }
+
+    function toggleSortByColumn(field) {
+      if (sortField === field) {
+        sortDir = sortDir === "asc" ? "desc" : "asc";
+      } else {
+        sortField = field;
+        sortDir = field === "nama" || field === "no" ? "asc" : "desc";
+      }
+      updateSortControlsUI();
+      renderSummaryTable();
+    }
+
+    function getSortedParticipants(list) {
+      const factor = sortDir === "asc" ? 1 : -1;
+      return [...(list || [])].sort((a, b) => {
+        if (sortField === "nama") {
+          return String(a.nama || "").localeCompare(String(b.nama || ""), "id", { sensitivity: "base" }) * factor;
+        }
+        const valA = Number(a[sortField] ?? 0);
+        const valB = Number(b[sortField] ?? 0);
+        if (valA !== valB) return (valA - valB) * factor;
+        return Number(a.no || 0) - Number(b.no || 0);
+      });
+    }
+
+    function getArrowIndicator(field) {
+      if (sortField !== field) return `<span class="sort-arrow">⇅</span>`;
+      return `<span class="sort-arrow">${sortDir === "asc" ? "▲" : "▼"}</span>`;
+    }
+
+    function renderSummaryTable() {
+      updateSortControlsUI();
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const status = document.getElementById("filterStatus").value;
+
+      document.getElementById("summaryHead").innerHTML = `
+        <tr>
+          <th class="sortable" onclick="toggleSortByColumn('no')">No ${getArrowIndicator("no")}</th>
+          <th class="sticky-col sortable" onclick="toggleSortByColumn('nama')">Nama Peserta ${getArrowIndicator("nama")}</th>
+          <th class="sortable" onclick="toggleSortByColumn('hadir')">Hadir (√) ${getArrowIndicator("hadir")}</th>
+          <th>Absen (x)</th>
+          <th class="col-hide-xs">Sesi Terisi</th>
+          <th class="sortable" onclick="toggleSortByColumn('pct')">% ${getArrowIndicator("pct")}</th>
+        </tr>
+      `;
+
+      const filtered = (dashboardData.participants || []).filter((p) => {
+        const matchName = p.nama.toLowerCase().includes(q);
+        if (!matchName) return false;
+        if (status === "high") return p.pct >= 80;
+        if (status === "mid") return p.pct >= 50 && p.pct < 80;
+        if (status === "low") return p.pct < 50;
+        return true;
+      });
+
+      const sorted = getSortedParticipants(filtered);
+
+      document.getElementById("summaryBody").innerHTML = sorted.map((p) => {
+        const pillClass = p.pct >= 80 ? "pct-high" : p.pct >= 50 ? "pct-mid" : "pct-low";
+        return `
+          <tr>
+            <td>${p.no}</td>
+            <td class="sticky-col">${escapeHtml(p.nama)}</td>
+            <td><strong>${p.hadir}</strong></td>
+            <td>${p.absen}</td>
+            <td class="col-hide-xs">${p.terisi}</td>
+            <td><span class="pct-pill ${pillClass}">${p.pct}%</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function toggleDailyCardDetail(dateKey) {
+      expandedCardsByDate[dateKey] = !expandedCardsByDate[dateKey];
+      renderMobileDailyCards(getFilteredSessions());
+    }
+
+    function renderMobileDailyCards(sessionsToRender) {
+      const container = document.getElementById("mobileDailyCards");
+      const names = dashboardData.names || [];
+      const sessions = sessionsToRender || [];
+
+      if (sessions.length === 0) {
+        container.innerHTML = `
+          <div class="daily-card" style="text-align:center;color:var(--muted);">
+            Tidak ada data kehadiran pada bulan/tahun yang dipilih.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = sessions.map((s, idx) => {
+        const key = String(s.tanggal || idx);
+        const isOpen = Boolean(expandedCardsByDate[key]);
+        const hadirNames = [];
+        const absenNames = [];
+
+        names.forEach((n) => {
+          const mark = s.marks ? s.marks[n] : "-";
+          if (mark === "√") hadirNames.push(n);
+          else if (mark === "x") absenNames.push(n);
+        });
+
+        const hadirText = hadirNames.length > 0 ? escapeHtml(hadirNames.join(", ")) : "-";
+        const absenText = absenNames.length > 0 ? escapeHtml(absenNames.join(", ")) : "-";
+
+        return `
+          <div class="daily-card">
+            <div class="daily-card-head">
+              <span class="daily-card-date">${escapeHtml(s.tanggal)}</span>
+              <div class="daily-card-counts">
+                <span class="mark-hadir">Hadir: ${s.hadir} (√)</span>
+                <span class="mark-absen">Absen: ${s.absen} (x)</span>
+              </div>
+            </div>
+            <button type="button" class="daily-toggle-btn" data-key="${escapeHtml(key)}">
+              ${isOpen ? "Sembunyikan Daftar Nama ▲" : "Lihat Daftar Nama Hadir & Absen ▼"}
+            </button>
+            <div class="daily-card-detail ${isOpen ? "open" : ""}">
+              <p><strong>Hadir (√):</strong> ${hadirText}</p>
+              <p><strong>Absen (x):</strong> ${absenText}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMatrixTable(sessionsToRender) {
+      const names = dashboardData.names || [];
+      const sessions = sessionsToRender || [];
+
+      const nameHeaders = names.map((n) => `<th>${escapeHtml(n)}</th>`).join("");
+      document.getElementById("matrixHead").innerHTML = `
+        <tr>
+          <th class="sticky-col">Tanggal</th>
+          <th>Hadir (√)</th>
+          <th>Absen (x)</th>
+          ${nameHeaders}
+        </tr>
+      `;
+
+      if (sessions.length === 0) {
+        document.getElementById("matrixBody").innerHTML = `
+          <tr>
+            <td colspan="${names.length + 3}" style="color:#6b5b7b;padding:16px;">
+              Tidak ada data kehadiran pada bulan/tahun yang dipilih.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      document.getElementById("matrixBody").innerHTML = sessions.map((s) => {
+        const cells = names.map((nama) => {
+          const mark = s.marks ? s.marks[nama] : "-";
+          if (mark === "√") return `<td><span class="mark-hadir">√</span></td>`;
+          if (mark === "x") return `<td><span class="mark-absen">x</span></td>`;
+          return `<td style="color:#cbd5e1">-</td>`;
+        }).join("");
+
+        return `
+          <tr>
+            <td class="sticky-col">${escapeHtml(s.tanggal)}</td>
+            <td><strong>${s.hadir}</strong></td>
+            <td>${s.absen}</td>
+            ${cells}
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("adminLoginBtn").addEventListener("click", handleAdminLogin);
+    document.getElementById("adminPasswordInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleAdminLogin();
+      }
+    });
+    document.getElementById("adminLogoutBtn").addEventListener("click", handleAdminLogout);
+
+    document.getElementById("quickCopyWaBtn").addEventListener("click", copyWhatsAppSummary);
+    document.getElementById("waToggleBtn").addEventListener("click", toggleWaSection);
+    document.getElementById("waMonthFilter").addEventListener("change", refreshWhatsAppPreview);
+    document.getElementById("waYearFilter").addEventListener("change", refreshWhatsAppPreview);
+
+    document.getElementById("monthFilter").addEventListener("change", onPeriodFilterChange);
+    document.getElementById("yearFilter").addEventListener("change", onPeriodFilterChange);
+    document.getElementById("resetPeriodBtn").addEventListener("click", () => {
+      document.getElementById("monthFilter").value = "all";
+      document.getElementById("yearFilter").value = "all";
+      onPeriodFilterChange();
+    });
+
+    document.getElementById("copySelectedDateBtn").addEventListener("click", copySelectedDateSummary);
+    document.getElementById("regenWaBtn").addEventListener("click", refreshWhatsAppPreview);
+    document.getElementById("copyWaBtn").addEventListener("click", copyWhatsAppSummary);
+    document.getElementById("openWaBtn").addEventListener("click", openWhatsAppWithText);
+
+    document.getElementById("refreshBtn").addEventListener("click", loadRealtimeData);
+    document.getElementById("autoRefreshChk").addEventListener("change", (e) => {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      if (e.target.checked) {
+        autoTimer = setInterval(loadRealtimeData, 30000);
+      }
+    });
+
+    document.getElementById("inputSearchName").addEventListener("input", renderInputForm);
+    document.getElementById("clearInputSearchBtn").addEventListener("click", () => {
+      document.getElementById("inputSearchName").value = "";
+      renderInputForm();
+    });
+
+    document.getElementById("inputList").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-nama]");
+      if (!btn) return;
+      setDraftStatus(btn.dataset.nama, btn.dataset.status);
+    });
+
+    document.getElementById("mobileDailyCards").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-key]");
+      if (!btn) return;
+      toggleDailyCardDetail(btn.dataset.key);
+    });
+
+    document.getElementById("addParticipantBtn").addEventListener("click", addNewParticipantToRightColumn);
+    document.getElementById("newParticipantName").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addNewParticipantToRightColumn();
+      }
+    });
+
+    document.getElementById("allHadirBtn").addEventListener("click", () => {
+      (dashboardData.names || []).forEach((nama) => { draftByName[nama] = "√"; });
+      renderInputForm();
+    });
+
+    document.getElementById("clearDayBtn").addEventListener("click", () => {
+      (dashboardData.names || []).forEach((nama) => { draftByName[nama] = ""; });
+      renderInputForm();
+    });
+
+    document.getElementById("savePostBtn").addEventListener("click", submitAbsenPost);
+    document.getElementById("stickySaveBtn").addEventListener("click", submitAbsenPost);
+
+    document.getElementById("searchInput").addEventListener("input", renderSummaryTable);
+    document.getElementById("filterStatus").addEventListener("change", renderSummaryTable);
+
+    document.getElementById("sortField").addEventListener("change", (e) => {
+      sortField = e.target.value;
+      sortDir = sortField === "nama" || sortField === "no" ? "asc" : "desc";
+      renderSummaryTable();
+    });
+
+    document.getElementById("sortDirBtn").addEventListener("click", () => {
+      sortDir = sortDir === "asc" ? "desc" : "asc";
+      renderSummaryTable();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("filterStatus").value = "all";
+      sortField = "no";
+      sortDir = "asc";
+      renderSummaryTable();
+    });
+
+    function onViewportModeChange() {
+      if (activeTab === "monitor" && (dashboardData.participants || []).length > 0) {
+        renderCharts();
+      }
+    }
+    if (mobileQuery.addEventListener) {
+      mobileQuery.addEventListener("change", onViewportModeChange);
+    } else if (mobileQuery.addListener) {
+      mobileQuery.addListener(onViewportModeChange);
+    }
+
+    initDateInput();
+    initAdminAuthState();
+    loadRealtimeData();
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
