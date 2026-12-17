@@ -870,6 +870,21 @@
       overflow-wrap: anywhere;
     }
 
+    /* Grid 2 kolom di HP untuk penghitung & tombol 2x2 */
+    .mobile-2x2-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    
+    .mobile-2x2-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+
     @media (max-width: 1200px) {
       .input-list {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1031,25 +1046,74 @@
         grid-template-columns: minmax(0, 1fr);
       }
 
-      .input-row {
-        flex-direction: row;
-        align-items: center;
-        padding: 12px;
-        font-size: 1.02rem;
-      }
+      /* 4 item (Kunci/Keluar Admin, Hadir, Absen, Total) jadi 2 baris x 2 kolom */
+  .mobile-2x2-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
 
-      .input-actions {
-        width: auto;
-        flex-shrink: 0;
-      }
+  .mobile-2x2-grid .counter-chip,
+  .mobile-2x2-grid button {
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-      .input-actions button {
-        flex: 0 0 auto;
-        width: auto;
-        min-height: 42px;
-        padding: 7px 12px;
-        font-size: 0.88rem;
-      }
+  /* 4 tombol aksi jadi 2 baris x 2 kolom */
+  .mobile-2x2-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .mobile-2x2-actions button {
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+
+  /* Card peserta 1 baris ramping: nama di kiri, tombol Hadir & Absen di kanan */
+  .input-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    font-size: 0.86rem;
+  }
+
+  .input-name-label {
+    font-size: 0.86rem;
+    line-height: 1.25;
+  }
+
+  .input-actions {
+    display: flex;
+    gap: 5px;
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .input-actions button {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 0.76rem;
+    border-radius: 7px;
+  }
 
       #savePostBtn {
         display: none;
@@ -1146,25 +1210,28 @@
         display: none;
       }
 
-      .counter-chip {
-        flex: 1 1 100%;
+      .counter-chip {.counter-chip {
+        flex: none;
         text-align: center;
       }
-
+    
       .input-row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 9px;
       }
-
+    
       .input-actions {
-        width: 100%;
-      }
-
-      .input-actions button {
-        flex: 1;
         width: auto;
-        min-height: 44px;
+      }
+    
+      .input-actions button {
+        flex: 0 0 auto;
+        width: auto;
+        min-height: 32px;
+        padding: 4px 8px;
+        font-size: 0.76rem;
       }
 
       .btn-row button {
@@ -1411,14 +1478,15 @@
 
       <div id="adminWorkspace" style="display:none;">
         <div class="panel" id="inputPanel">
-          <div class="toolbar">
+         <div class="toolbar" style="margin-bottom:8px;">
             <h2 class="panel-title" style="margin:0;">Input Absen per Tanggal</h2>
-            <button type="button" class="secondary btn-auto" id="adminLogoutBtn">Kunci / Keluar Admin</button>
           </div>
 
-          <div class="hadir-counter-bar">
-            <span class="counter-chip hadir-chip" id="draftHadirCount">Peserta Hadir (√): 0</span>
-            <span class="counter-chip absen-chip" id="draftAbsenCount">Peserta Absen (x): 0</span>
+          <!-- 2 baris x 2 kolom di HP: Kunci/Keluar Admin, Hadir, Absen, Total -->
+          <div class="mobile-2x2-grid">
+            <button type="button" class="secondary" id="adminLogoutBtn">Kunci / Keluar Admin</button>
+            <span class="counter-chip hadir-chip" id="draftHadirCount">Peserta Hadir: 0</span>
+            <span class="counter-chip absen-chip" id="draftAbsenCount">Peserta Absen: 0</span>
             <span class="counter-chip" id="draftTotalCount">Total Peserta: 0</span>
           </div>
 
@@ -1427,18 +1495,18 @@
               <label for="tanggalInput"><strong>Tanggal Sesi:</strong></label>
               <input type="date" id="tanggalInput" />
               <input type="text" id="inputSearchName" placeholder="Cari nama di daftar input..." />
-              <div class="btn-row">
+
+              <!-- 2 baris x 2 kolom di HP: Hapus Cari, Set Semua Hadir, Kosongkan Pilihan, Salin Rekap Tanggal Ini -->
+              <div class="mobile-2x2-actions">
                 <button type="button" class="secondary" id="clearInputSearchBtn">Hapus Cari</button>
                 <button type="button" class="secondary" id="allHadirBtn">Set Semua Hadir (√)</button>
                 <button type="button" class="secondary" id="clearDayBtn">Kosongkan Pilihan</button>
+                <button type="button" class="secondary" id="copySelectedDateBtn">Salin Rekap Tanggal Ini</button>
               </div>
             </div>
             <div class="toolbar-left">
               <span class="status-msg" id="saveStatus"></span>
-              <div class="btn-row">
-                <button type="button" class="secondary" id="copySelectedDateBtn">Salin Rekap Tanggal Ini</button>
-                <button type="button" id="savePostBtn">SIMPAN ABSENSI</button>
-              </div>
+              <button type="button" id="savePostBtn">SIMPAN ABSENSI</button>
             </div>
           </div>
 
