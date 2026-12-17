@@ -885,6 +885,94 @@
       width: 100%;
     }
 
+    /* Wrapper search box dengan tombol X di pojok kanan */
+    .search-box-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .search-box-wrap input[type="text"] {
+      width: 100%;
+      padding-right: 38px;
+    }
+
+    .search-clear-icon {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      min-height: 26px;
+      padding: 0;
+      border-radius: 50%;
+      border: none;
+      background: var(--lavender-soft);
+      color: var(--plum-dark);
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .search-clear-icon.show {
+      display: flex;
+    }
+
+    /* Popup Modal Tambah Peserta Baru */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(46, 16, 101, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--lavender-border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(76, 29, 149, 0.22);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      color: var(--plum-dark);
+    }
+
+    .modal-card p {
+      margin: 0 0 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .modal-card input[type="text"] {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
     @media (max-width: 1200px) {
       .input-list {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -916,6 +1004,16 @@
     }
 
     @media (max-width: 768px) {
+      .search-box-wrap {
+        max-width: 100%;
+      }
+
+      .search-clear-icon {
+        width: 26px;
+        min-height: 26px;
+        padding: 0;
+      }
+
       .container {
         padding: 10px;
         padding-left: max(10px, var(--safe-left));
@@ -1494,11 +1592,15 @@
             <div class="toolbar-left">
               <label for="tanggalInput"><strong>Tanggal Sesi:</strong></label>
               <input type="date" id="tanggalInput" />
-              <input type="text" id="inputSearchName" placeholder="Cari nama di daftar input..." />
+              <!-- Search box dengan tombol X di pojok kanan -->
+              <div class="search-box-wrap">
+                <input type="text" id="inputSearchName" placeholder="Cari nama di daftar input..." />
+                <button type="button" class="search-clear-icon" id="clearInputSearchBtn" aria-label="Hapus pencarian" title="Hapus pencarian">&times;</button>
+              </div>
 
-              <!-- 2 baris x 2 kolom di HP: Hapus Cari, Set Semua Hadir, Kosongkan Pilihan, Salin Rekap Tanggal Ini -->
+              <!-- 2 baris x 2 kolom di HP: Tambah Peserta, Set Semua Hadir, Kosongkan Pilihan, Salin Rekap -->
               <div class="mobile-2x2-actions">
-                <button type="button" class="secondary" id="clearInputSearchBtn">Hapus Cari</button>
+                <button type="button" class="secondary" id="openAddParticipantBtn">+ Tambah Peserta</button>
                 <button type="button" class="secondary" id="allHadirBtn">Set Semua Hadir (√)</button>
                 <button type="button" class="secondary" id="clearDayBtn">Kosongkan Pilihan</button>
                 <button type="button" class="secondary" id="copySelectedDateBtn">Salin Rekap Tanggal Ini</button>
@@ -1508,15 +1610,6 @@
               <span class="status-msg" id="saveStatus"></span>
               <button type="button" id="savePostBtn">SIMPAN ABSENSI</button>
             </div>
-          </div>
-
-          <div class="toolbar" style="padding-top:10px;border-top:1px solid var(--lavender-border);">
-            <div class="toolbar-left">
-              <label for="newParticipantName"><strong>Tambah Peserta Baru:</strong></label>
-              <input type="text" id="newParticipantName" placeholder="Ketik nama peserta baru..." />
-              <button type="button" class="secondary" id="addParticipantBtn">+ Tambah Peserta</button>
-            </div>
-            <span class="status-msg" id="addParticipantStatus"></span>
           </div>
 
           <div class="input-list" id="inputList"></div>
@@ -2575,9 +2668,22 @@
       }
     });
 
-    document.getElementById("inputSearchName").addEventListener("input", renderInputForm);
-    document.getElementById("clearInputSearchBtn").addEventListener("click", () => {
-      document.getElementById("inputSearchName").value = "";
+    const inputSearchEl = document.getElementById("inputSearchName");
+    const clearSearchIconBtn = document.getElementById("clearInputSearchBtn");
+
+    function updateSearchClearIcon() {
+      clearSearchIconBtn.classList.toggle("show", inputSearchEl.value.length > 0);
+    }
+
+    inputSearchEl.addEventListener("input", () => {
+      updateSearchClearIcon();
+      renderInputForm();
+    });
+
+    clearSearchIconBtn.addEventListener("click", () => {
+      inputSearchEl.value = "";
+      updateSearchClearIcon();
+      inputSearchEl.focus();
       renderInputForm();
     });
 
@@ -2593,11 +2699,45 @@
       toggleDailyCardDetail(btn.dataset.key);
     });
 
-    document.getElementById("addParticipantBtn").addEventListener("click", addNewParticipantToRightColumn);
-    document.getElementById("newParticipantName").addEventListener("keydown", (e) => {
+    // Kontrol Popup Tambah Peserta Baru
+    const addModal = document.getElementById("addParticipantModal");
+    const newNameInput = document.getElementById("newParticipantName");
+    const addStatusEl = document.getElementById("addParticipantStatus");
+
+    function openAddParticipantModal() {
+      addStatusEl.textContent = "";
+      newNameInput.value = "";
+      addModal.classList.add("open");
+      setTimeout(() => newNameInput.focus(), 50);
+    }
+
+    function closeAddParticipantModal() {
+      addModal.classList.remove("open");
+    }
+
+    document.getElementById("openAddParticipantBtn").addEventListener("click", openAddParticipantModal);
+    document.getElementById("closeAddParticipantBtn").addEventListener("click", closeAddParticipantModal);
+
+    addModal.addEventListener("click", (e) => {
+      if (e.target === addModal) closeAddParticipantModal();
+    });
+
+    document.getElementById("addParticipantBtn").addEventListener("click", () => {
+      addNewParticipantToRightColumn();
+      if (addStatusEl.textContent.includes("ditambahkan")) {
+        setTimeout(closeAddParticipantModal, 600);
+      }
+    });
+
+    newNameInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         addNewParticipantToRightColumn();
+        if (addStatusEl.textContent.includes("ditambahkan")) {
+          setTimeout(closeAddParticipantModal, 600);
+        }
+      } else if (e.key === "Escape") {
+        closeAddParticipantModal();
       }
     });
 
@@ -2656,5 +2796,18 @@
       });
     }
   </script>
+  <!-- Popup Modal Tambah Peserta Baru -->
+  <div class="modal-backdrop" id="addParticipantModal" role="dialog" aria-modal="true" aria-labelledby="addParticipantModalTitle">
+    <div class="modal-card">
+      <h3 id="addParticipantModalTitle">Tambah Peserta Baru</h3>
+      <p>Nama baru akan ditambahkan ke kolom paling kanan di Google Sheets saat Anda menekan <strong>SIMPAN ABSENSI</strong>.</p>
+      <input type="text" id="newParticipantName" placeholder="Ketik nama peserta baru..." />
+      <div class="status-msg" id="addParticipantStatus" style="margin-bottom:10px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="closeAddParticipantBtn">Batal</button>
+        <button type="button" id="addParticipantBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
