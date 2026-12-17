@@ -1,4 +1,4 @@
-const CACHE_NAME = "al-walidayni-4-pwa-v1";
+const CACHE_NAME = "al-walidayni-4-pwa-v2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
