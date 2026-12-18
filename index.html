@@ -2221,6 +2221,14 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
+    function getPeriodLabelText() {
+      return formatPeriodText(
+        document.getElementById("monthFilter").value,
+        document.getElementById("yearFilter").value
+      );
+    }
+    
+   
     function updatePeriodLabels() {
       const label = getPeriodLabelText();
       document.getElementById("activePeriodBadge").textContent = label;
