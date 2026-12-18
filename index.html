@@ -1889,43 +1889,53 @@
       const names = dashboardData.names || [];
       let hadirCount = 0;
       let absenCount = 0;
+      let emptyCount = 0;
+    
       names.forEach((n) => {
         if (draftByName[n] === "√") hadirCount++;
         else if (draftByName[n] === "x") absenCount++;
+        else emptyCount++;
       });
+    
       document.getElementById("draftHadirCount").textContent = `Peserta Hadir: ${hadirCount}`;
       document.getElementById("draftAbsenCount").textContent = `Peserta Absen: ${absenCount}`;
       document.getElementById("draftTotalCount").textContent = `Total Peserta: ${names.length}`;
-      document.getElementById("stickySaveSummary").textContent = `Hadir: ${hadirCount} (√) • Absen: ${absenCount} (x)`;
+      document.getElementById("stickySaveSummary").textContent =
+        `Hadir: ${hadirCount} (√) • Absen: ${absenCount} (x) • Tanpa Info: ${emptyCount} (?)`;
     }
 
     async function copySelectedDateSummary() {
       const tanggal = document.getElementById("tanggalInput").value || getTodayDateString();
       const statusEl = document.getElementById("saveStatus");
       const names = dashboardData.names || [];
-
+    
       const hadirNames = [];
       const absenNames = [];
-
+      const tanpaInfoNames = [];
+    
       names.forEach((nama) => {
         const st = draftByName[nama] || "";
         if (st === "√") hadirNames.push(nama);
         else if (st === "x") absenNames.push(nama);
+        else tanpaInfoNames.push(nama);
       });
-
+    
       const summaryText = [
         `*REKAP KEHADIRAN HARIAN — AL WALIDAYNI 4*`,
         `Pengajar: *Titin Sumarni*`,
         `Tanggal: *${tanggal}*`,
-        `Hadir (√): *${hadirNames.length}* | Absen (x): *${absenNames.length}*`,
+        `Hadir (√): *${hadirNames.length}* | Absen (x): *${absenNames.length}* | Tanpa Info (?): *${tanpaInfoNames.length}* (Total: ${names.length})`,
         ``,
         `*Hadir (√):*`,
         hadirNames.length > 0 ? hadirNames.map((n, i) => `${i + 1}. ${n}`).join("\n") : "-",
         ``,
         `*Tidak Hadir (x):*`,
-        absenNames.length > 0 ? absenNames.map((n, i) => `${i + 1}. ${n}`).join("\n") : "-"
+        absenNames.length > 0 ? absenNames.map((n, i) => `${i + 1}. ${n}`).join("\n") : "-",
+        ``,
+        `*Tanpa Info (?):*`,
+        tanpaInfoNames.length > 0 ? tanpaInfoNames.map((n, i) => `${i + 1}. ${n}`).join("\n") : "-"
       ].join("\n");
-
+    
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(summaryText);
@@ -2111,21 +2121,28 @@
       const periodeTitle = getWaPeriodLabelText().replace(/^(Tanggal|Sesi):\s*/, "");
       const names = dashboardData.names || [];
       const sessions = filteredSessions || [];
-
+    
       let totalHadirPeriode = 0;
       let totalAbsenPeriode = 0;
+      let totalTanpaInfoPeriode = 0;
+    
       const hadirPerPeserta = {};
       const absenPerPeserta = {};
+      const tanpaInfoPerPeserta = {};
       names.forEach((n) => {
         hadirPerPeserta[n] = 0;
         absenPerPeserta[n] = 0;
+        tanpaInfoPerPeserta[n] = 0;
       });
-
+    
       const linesHarian = sessions.map((s) => {
         let h = 0;
         let a = 0;
+        let tInfo = 0;
         const hadirNamaHari = [];
         const absenNamaHari = [];
+        const tanpaInfoNamaHari = [];
+    
         names.forEach((n) => {
           const mark = s.marks ? s.marks[n] : "-";
           if (mark === "√") {
@@ -2136,27 +2153,34 @@
             a++;
             absenPerPeserta[n]++;
             if (sessions.length === 1) absenNamaHari.push(n);
+          } else {
+            tInfo++;
+            tanpaInfoPerPeserta[n]++;
+            if (sessions.length === 1) tanpaInfoNamaHari.push(n);
           }
         });
+    
         totalHadirPeriode += h;
         totalAbsenPeriode += a;
-
+        totalTanpaInfoPeriode += tInfo;
+    
         if (sessions.length === 1) {
           return [
             `- Tanggal: *${s.tanggal}*`,
             `- Hadir (√) [${h}]: ${hadirNamaHari.length ? hadirNamaHari.join(", ") : "-"}`,
-            `- Absen (x) [${a}]: ${absenNamaHari.length ? absenNamaHari.join(", ") : "-"}`
+            `- Absen (x) [${a}]: ${absenNamaHari.length ? absenNamaHari.join(", ") : "-"}`,
+            `- Tanpa Info (?) [${tInfo}]: ${tanpaInfoNamaHari.length ? tanpaInfoNamaHari.join(", ") : "-"}`
           ].join("\n");
         }
-        return `- ${s.tanggal}: Hadir ${h} (√) | Absen ${a} (x)`;
+        return `- ${s.tanggal}: Hadir ${h} (√) | Absen ${a} (x) | Tanpa Info ${tInfo} (?)`;
       });
-
+    
       const totalTerisi = totalHadirPeriode + totalAbsenPeriode;
       const rataPersen = totalTerisi > 0 ? ((totalHadirPeriode / totalTerisi) * 100).toFixed(1) : "0.0";
-
+    
       const output = [
         `*LAPORAN HALAQOH TAHSIN ONLINE AL WALIDAYNI 4*`,
-        `Pengajar: *Titin Sumarni*`,
+        `Pengajar / Musyrifah: *Titin Sumarni*`,
         `Periode: *${periodeTitle}*`,
         ``,
         `*Ringkasan Sesi:*`,
@@ -2164,23 +2188,25 @@
         `- Jumlah Sesi/Tanggal: ${sessions.length}`,
         `- Total Hadir (√): ${totalHadirPeriode}`,
         `- Total Tidak Hadir (x): ${totalAbsenPeriode}`,
-        `- Rata-Rata Kehadiran: ${rataPersen}%`,
+        `- Total Tanpa Info (?): ${totalTanpaInfoPeriode}`,
+        `- Rata-Rata Kehadiran (dari terisi): ${rataPersen}%`,
         ``,
         `*Rincian Kehadiran:*`,
         linesHarian.length > 0 ? linesHarian.join("\n") : "- Belum ada data sesi pada tanggal terpilih."
       ];
-
+    
       if (sessions.length > 1) {
         const rekapPesertaLines = names.map((n, idx) => {
           const h = hadirPerPeserta[n] || 0;
           const a = absenPerPeserta[n] || 0;
+          const ti = tanpaInfoPerPeserta[n] || 0;
           const t = h + a;
           const p = t > 0 ? `${Math.round((h / t) * 100)}%` : "0%";
-          return `${idx + 1}. ${n}: ${h}√ / ${a}x (${p})`;
+          return `${idx + 1}. ${n}: ${h}√ / ${a}x / ${ti}? (${p})`;
         });
         output.push(``, `*Rekap Kehadiran Peserta:*`, rekapPesertaLines.join("\n"));
       }
-
+    
       return output.join("\n");
     }
 
