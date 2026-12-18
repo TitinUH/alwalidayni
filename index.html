@@ -1386,6 +1386,39 @@
       .mobile-daily-cards { display: none !important; }
       .col-hide-xs { display: table-cell !important; }
     }
+
+    .session-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+.session-chips-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.date-chip-btn {
+  width: auto;
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--lavender-soft);
+  color: var(--plum-dark);
+  border: 1px solid var(--lavender-border);
+}
+
+.date-chip-btn.active {
+  background: linear-gradient(135deg, #4c1d95, #7e22ce);
+  color: #fff;
+  border-color: #6b21a8;
+}
   </style>
 </head>
 <body>
@@ -1618,7 +1651,7 @@
 
         <div class="panel" id="waPanel">
           <div class="wa-collapsible-header">
-            <h2 class="panel-title" style="margin:0;">Ringkasan Laporan Bulanan untuk WhatsApp</h2>
+            <h2 class="panel-title" style="margin:0;">Ringkasan Laporan WhatsApp (Per Tanggal / Sesi)</h2>
             <div class="wa-header-actions">
               <button type="button" class="wa-shortcut-btn" id="quickCopyWaBtn">Salin WA</button>
               <button type="button" class="wa-toggle-btn" id="waToggleBtn" aria-expanded="false" aria-controls="waSummaryBody">
@@ -1633,37 +1666,22 @@
           <div class="wa-body" id="waSummaryBody">
             <div class="toolbar">
               <div class="toolbar-left">
-                <label for="waMonthFilter"><strong>Bulan:</strong></label>
-                <select id="waMonthFilter">
-                  <option value="all">Semua Bulan</option>
-                  <option value="01">Januari</option>
-                  <option value="02">Februari</option>
-                  <option value="03">Maret</option>
-                  <option value="04">April</option>
-                  <option value="05">Mei</option>
-                  <option value="06">Juni</option>
-                  <option value="07">Juli</option>
-                  <option value="08">Agustus</option>
-                  <option value="09">September</option>
-                  <option value="10">Oktober</option>
-                  <option value="11">November</option>
-                  <option value="12">Desember</option>
-                </select>
-
-                <label for="waYearFilter"><strong>Tahun:</strong></label>
-                <select id="waYearFilter">
-                  <option value="all">Semua Tahun</option>
-                </select>
-
-                <span class="period-banner" id="waPeriodBadge" style="margin-bottom:0;">Periode: Semua Data</span>
+                <label for="waDateFrom"><strong>Dari:</strong></label>
+                <input type="date" id="waDateFrom" />
+                <label for="waDateTo"><strong>Sampai:</strong></label>
+                <input type="date" id="waDateTo" />
+                <span class="period-banner" id="waPeriodBadge" style="margin-bottom:0;">Tanggal: Semua Data</span>
               </div>
               <div class="toolbar-left btn-row">
+                <button type="button" class="secondary" id="waLatestBtn">Sesi Terakhir</button>
+                <button type="button" class="secondary" id="waAllDatesBtn">Semua Data</button>
                 <button type="button" class="secondary" id="regenWaBtn">Perbarui Teks</button>
                 <button type="button" class="wa-btn" id="copyWaBtn">Salin Ringkasan WhatsApp</button>
                 <button type="button" class="secondary" id="openWaBtn">Buka di WhatsApp</button>
               </div>
             </div>
-            <textarea class="wa-preview" id="waSummaryText" aria-label="Pratinjau ringkasan laporan bulanan WhatsApp"></textarea>
+            <div class="session-chips-wrap" id="waSessionChips"></div>
+            <textarea class="wa-preview" id="waSummaryText" aria-label="Pratinjau ringkasan laporan WhatsApp"></textarea>
           </div>
         </div>
 
@@ -1965,10 +1983,9 @@
     }
 
     function populateYearOptions(sessions) {
-      const mainMonth = document.getElementById("monthFilter");
-      const waMonth = document.getElementById("waMonthFilter");
+      const mainMonth = document.getElementById("monthFilter");      
       const mainYear = document.getElementById("yearFilter");
-      const waYear = document.getElementById("waYearFilter");
+     
 
       const prevMainYear = mainYear.value;
       const years = new Set();
@@ -1985,25 +2002,24 @@
       const optionsHtml = `<option value="all">Semua Tahun</option>` + sortedYears.map((y) => `<option value="${y}">${y}</option>`).join("");
 
       mainYear.innerHTML = optionsHtml;
-      waYear.innerHTML = optionsHtml;
-
+      
       if (prevMainYear && Array.from(mainYear.options).some((o) => o.value === prevMainYear)) {
         mainYear.value = prevMainYear;
-        waYear.value = prevMainYear;
+        
       } else if (!hasInitializedPeriod && sessions && sessions.length > 0) {
         const latestMatch = String(sessions[sessions.length - 1].tanggal || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
         if (latestMatch) {
           mainYear.value = latestMatch[1];
-          waYear.value = latestMatch[1];
+         
           mainMonth.value = latestMatch[2];
-          waMonth.value = latestMatch[2];
+         
         }
         hasInitializedPeriod = true;
       } else {
-        waYear.value = mainYear.value;
+        
       }
 
-      waMonth.value = mainMonth.value;
+     
     }
 
     function getSessionsByMonthYear(monthVal, yearVal) {
@@ -2024,11 +2040,7 @@
       return getSessionsByMonthYear(monthVal, yearVal);
     }
 
-    function getWaFilteredSessions() {
-      const monthVal = document.getElementById("waMonthFilter").value;
-      const yearVal = document.getElementById("waYearFilter").value;
-      return getSessionsByMonthYear(monthVal, yearVal);
-    }
+    
 
     function formatPeriodText(monthVal, yearVal) {
       const monthText = monthVal === "all" ? "Semua Bulan" : (MONTH_NAMES[monthVal] || monthVal);
@@ -2036,25 +2048,67 @@
       return `Periode: ${monthText} ${yearText}`;
     }
 
-    function getPeriodLabelText() {
-      return formatPeriodText(
-        document.getElementById("monthFilter").value,
-        document.getElementById("yearFilter").value
-      );
+    
+
+
+
+    
+    function getWaFilteredSessions() {
+      const fromVal = String(document.getElementById("waDateFrom")?.value || "").trim();
+      const toVal = String(document.getElementById("waDateTo")?.value || "").trim();
+
+      return (dashboardData.sessions || []).filter((s) => {
+        const tgl = String(s.tanggal || "").trim();
+        if (!tgl) return false;
+        if (fromVal && toVal) {
+          const minD = fromVal <= toVal ? fromVal : toVal;
+          const maxD = fromVal <= toVal ? toVal : fromVal;
+          return tgl >= minD && tgl <= maxD;
+        }
+        if (fromVal) return tgl === fromVal;
+        if (toVal) return tgl === toVal;
+        return true;
+      });
     }
 
     function getWaPeriodLabelText() {
-      return formatPeriodText(
-        document.getElementById("waMonthFilter").value,
-        document.getElementById("waYearFilter").value
-      );
+      const fromVal = String(document.getElementById("waDateFrom")?.value || "").trim();
+      const toVal = String(document.getElementById("waDateTo")?.value || "").trim();
+      if (fromVal && toVal) {
+        return fromVal === toVal ? `Tanggal: ${fromVal}` : `Sesi: ${fromVal} s.d. ${toVal}`;
+      }
+      if (fromVal) return `Tanggal: ${fromVal}`;
+      if (toVal) return `Tanggal: ${toVal}`;
+      return "Tanggal: Semua Data";
     }
 
-    function buildWhatsAppSummary(filteredSessions, monthVal, yearVal) {
-      const monthText = monthVal === "all" ? "Semua Bulan" : (MONTH_NAMES[monthVal] || monthVal);
-      const yearText = yearVal === "all" ? "Semua Tahun" : yearVal;
-      const periodeTitle = `${monthText} ${yearText}`;
+    function renderWaSessionChips() {
+      const wrap = document.getElementById("waSessionChips");
+      if (!wrap) return;
+      const sessions = dashboardData.sessions || [];
+      const fromVal = String(document.getElementById("waDateFrom")?.value || "").trim();
+      const toVal = String(document.getElementById("waDateTo")?.value || "").trim();
 
+      if (sessions.length === 0) {
+        wrap.innerHTML = `<span class="session-chips-label">Belum ada tanggal sesi.</span>`;
+        return;
+      }
+
+      const chips = sessions.map((s) => {
+        const tgl = String(s.tanggal || "").trim();
+        const isActive = (fromVal && toVal && tgl >= fromVal && tgl <= toVal) || (fromVal && !toVal && tgl === fromVal);
+        return `
+          <button type="button" class="date-chip-btn ${isActive ? "active" : ""}" data-wa-date="${escapeHtml(tgl)}">
+            ${escapeHtml(tgl)} (${Number(s.hadir || 0)}√)
+          </button>
+        `;
+      }).join("");
+
+      wrap.innerHTML = `<span class="session-chips-label">Klik tanggal sesi:</span>${chips}`;
+    }
+
+    function buildWhatsAppSummary(filteredSessions) {
+      const periodeTitle = getWaPeriodLabelText().replace(/^(Tanggal|Sesi):\s*/, "");
       const names = dashboardData.names || [];
       const sessions = filteredSessions || [];
 
@@ -2070,59 +2124,73 @@
       const linesHarian = sessions.map((s) => {
         let h = 0;
         let a = 0;
+        const hadirNamaHari = [];
+        const absenNamaHari = [];
         names.forEach((n) => {
           const mark = s.marks ? s.marks[n] : "-";
           if (mark === "√") {
             h++;
             hadirPerPeserta[n]++;
+            if (sessions.length === 1) hadirNamaHari.push(n);
           } else if (mark === "x") {
             a++;
             absenPerPeserta[n]++;
+            if (sessions.length === 1) absenNamaHari.push(n);
           }
         });
         totalHadirPeriode += h;
         totalAbsenPeriode += a;
+
+        if (sessions.length === 1) {
+          return [
+            `- Tanggal: *${s.tanggal}*`,
+            `- Hadir (√) [${h}]: ${hadirNamaHari.length ? hadirNamaHari.join(", ") : "-"}`,
+            `- Absen (x) [${a}]: ${absenNamaHari.length ? absenNamaHari.join(", ") : "-"}`
+          ].join("\n");
+        }
         return `- ${s.tanggal}: Hadir ${h} (√) | Absen ${a} (x)`;
       });
 
       const totalTerisi = totalHadirPeriode + totalAbsenPeriode;
       const rataPersen = totalTerisi > 0 ? ((totalHadirPeriode / totalTerisi) * 100).toFixed(1) : "0.0";
 
-      const rekapPesertaLines = names.map((n, idx) => {
-        const h = hadirPerPeserta[n] || 0;
-        const a = absenPerPeserta[n] || 0;
-        const t = h + a;
-        const p = t > 0 ? `${Math.round((h / t) * 100)}%` : "0%";
-        return `${idx + 1}. ${n}: ${h}√ / ${a}x (${p})`;
-      });
-
-      return [
+      const output = [
         `*LAPORAN HALAQOH TAHSIN ONLINE AL WALIDAYNI 4*`,
-        `Pengajar: *Titin Sumarni*`,
+        `Pengajar / Musyrifah: *Titin Sumarni*`,
         `Periode: *${periodeTitle}*`,
         ``,
-        `*Ringkasan Periode:*`,
+        `*Ringkasan Sesi:*`,
         `- Jumlah Peserta: ${names.length}`,
         `- Jumlah Sesi/Tanggal: ${sessions.length}`,
         `- Total Hadir (√): ${totalHadirPeriode}`,
         `- Total Tidak Hadir (x): ${totalAbsenPeriode}`,
         `- Rata-Rata Kehadiran: ${rataPersen}%`,
         ``,
-        `*Rincian Per Tanggal:*`,
-        linesHarian.length > 0 ? linesHarian.join("\n") : "- Belum ada data sesi pada periode ini.",
-        ``,
-        `*Rekap Kehadiran Peserta (${periodeTitle}):*`,
-        rekapPesertaLines.length > 0 ? rekapPesertaLines.join("\n") : "- Belum ada data peserta."
-      ].join("\n");
+        `*Rincian Kehadiran:*`,
+        linesHarian.length > 0 ? linesHarian.join("\n") : "- Belum ada data sesi pada tanggal terpilih."
+      ];
+
+      if (sessions.length > 1) {
+        const rekapPesertaLines = names.map((n, idx) => {
+          const h = hadirPerPeserta[n] || 0;
+          const a = absenPerPeserta[n] || 0;
+          const t = h + a;
+          const p = t > 0 ? `${Math.round((h / t) * 100)}%` : "0%";
+          return `${idx + 1}. ${n}: ${h}√ / ${a}x (${p})`;
+        });
+        output.push(``, `*Rekap Kehadiran Peserta:*`, rekapPesertaLines.join("\n"));
+      }
+
+      return output.join("\n");
     }
 
     function refreshWhatsAppPreview() {
-      const monthVal = document.getElementById("waMonthFilter").value;
-      const yearVal = document.getElementById("waYearFilter").value;
       const filtered = getWaFilteredSessions();
       document.getElementById("waPeriodBadge").textContent = getWaPeriodLabelText();
-      document.getElementById("waSummaryText").value = buildWhatsAppSummary(filtered, monthVal, yearVal);
+      document.getElementById("waSummaryText").value = buildWhatsAppSummary(filtered);
+      renderWaSessionChips();
     }
+   
 
     async function copyWhatsAppSummary() {
       refreshWhatsAppPreview();
@@ -2161,8 +2229,7 @@
     }
 
     function onPeriodFilterChange() {
-      document.getElementById("waMonthFilter").value = document.getElementById("monthFilter").value;
-      document.getElementById("waYearFilter").value = document.getElementById("yearFilter").value;
+      
       updatePeriodLabels();
       renderHarianChart(getFilteredSessions());
       renderMatrixTable(getFilteredSessions());
@@ -2658,8 +2725,28 @@
 
     document.getElementById("quickCopyWaBtn").addEventListener("click", copyWhatsAppSummary);
     document.getElementById("waToggleBtn").addEventListener("click", toggleWaSection);
-    document.getElementById("waMonthFilter").addEventListener("change", refreshWhatsAppPreview);
-    document.getElementById("waYearFilter").addEventListener("change", refreshWhatsAppPreview);
+    document.getElementById("waDateFrom").addEventListener("change", refreshWhatsAppPreview);
+    document.getElementById("waDateTo").addEventListener("change", refreshWhatsAppPreview);
+    document.getElementById("waLatestBtn").addEventListener("click", () => {
+      const sessions = dashboardData.sessions || [];
+      const latest = sessions.length ? String(sessions[sessions.length - 1].tanggal || "") : getTodayDateString();
+      document.getElementById("waDateFrom").value = latest;
+      document.getElementById("waDateTo").value = latest;
+      refreshWhatsAppPreview();
+    });
+    document.getElementById("waAllDatesBtn").addEventListener("click", () => {
+      document.getElementById("waDateFrom").value = "";
+      document.getElementById("waDateTo").value = "";
+      refreshWhatsAppPreview();
+    });
+    document.getElementById("waSessionChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-wa-date]");
+      if (!btn) return;
+      const d = btn.dataset.waDate;
+      document.getElementById("waDateFrom").value = d;
+      document.getElementById("waDateTo").value = d;
+      refreshWhatsAppPreview();
+    });
 
     document.getElementById("monthFilter").addEventListener("change", onPeriodFilterChange);
     document.getElementById("yearFilter").addEventListener("change", onPeriodFilterChange);
