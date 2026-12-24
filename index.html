@@ -1702,6 +1702,52 @@
       color: #9a3412;
       border-color: #fdba74;
     }
+
+    /* Frame scroll / iframe Grafik Total Kehadiran di HP */
+    .hadir-chart-scroll-frame {
+      width: 100%;
+      max-height: 360px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border: 1px solid var(--lavender-border);
+      border-radius: 12px;
+      background: #fdfaff;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .hadir-chart-iframe {
+      display: none;
+      width: 100%;
+      height: 340px;
+      border: 0;
+      border-radius: 12px;
+      background: #fdfaff;
+    }
+    
+    @media (max-width: 768px) {
+      .hadir-chart-scroll-frame.use-iframe {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        max-height: none;
+        overflow: visible;
+      }
+    
+      .hadir-chart-scroll-frame.use-iframe #hadirChartBox {
+        display: none;
+      }
+    
+      .hadir-chart-scroll-frame.use-iframe .hadir-chart-iframe {
+        display: block;
+      }
+    }
+    
+    /* Slot kalender ringkas di Tab Admin */
+    .admin-cal-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--lavender-border);
+    }
         
   </style>
 </head>
@@ -1842,7 +1888,10 @@
       <div class="charts-grid">
         <div class="panel">
           <h2 class="panel-title">Grafik Total Kehadiran (√) per Peserta</h2>
-          <div class="chart-box" id="hadirChartBox"><canvas id="hadirChart"></canvas></div>
+          <div class="hadir-chart-scroll-frame" id="hadirChartFrame">
+            <div class="chart-box" id="hadirChartBox"><canvas id="hadirChart"></canvas></div>
+            <iframe id="hadirChartIframe" class="hadir-chart-iframe" title="Grafik Total Kehadiran per Peserta"></iframe>
+          </div>
         </div>
         <div class="panel">
           <h2 class="panel-title">Proporsi Hadir (√) vs Absen (x)</h2>
@@ -1964,6 +2013,7 @@
 
           
           <div class="input-list input-list-frame" id="inputList"></div>
+          <div class="admin-cal-wrap" id="adminCalendarSlot"></div>
         </div>
 
         <div class="panel" id="waPanel">
@@ -2128,6 +2178,7 @@
         workspace.style.display = "none";
         stickyBar.classList.remove("unlocked-bar");
       }
+      mountCalendarForActiveTab();
     }
 
     function handleAdminLogin() {
@@ -2181,11 +2232,13 @@
         renderSummaryTable();
         renderMatrixTable(getFilteredSessions());
         renderMobileDailyCards(getFilteredSessions());
+        
       } else {
         renderAdminAuthView();
       }
 
       window.scrollTo({ top: 0, behavior: "smooth" });
+      mountCalendarForActiveTab();
     }
 
     function getTodayDateString() {
@@ -2194,6 +2247,12 @@
       const m = String(now.getMonth() + 1).padStart(2, "0");
       const d = String(now.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    function normalizeDateKey(val) {
+      const s = String(val || "").trim();
+      const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+      return m ? m[1] : s;
     }
 
     function initDateInput() {
@@ -2887,6 +2946,58 @@
       });
 
       renderHarianChart(getFilteredSessions());
+      syncMobileHadirChartIframe(labels, hadirData);
+    }
+
+    function syncMobileHadirChartIframe(labels, hadirData) {
+      const frame = document.getElementById("hadirChartFrame");
+      const iframe = document.getElementById("hadirChartIframe");
+      if (!frame || !iframe) return;
+    
+      if (!isMobile()) {
+        frame.classList.remove("use-iframe");
+        return;
+      }
+    
+      frame.classList.add("use-iframe");
+      const chartHeight = Math.max(280, labels.length * 24 + 60);
+      const safeLabels = JSON.stringify(labels);
+      const safeData = JSON.stringify(hadirData);
+    
+      iframe.srcdoc = `<!DOCTYPE html>
+    <html lang="id">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"><\/script>
+      <style>
+        html, body { margin: 0; padding: 6px; background: #fdfaff; overflow-y: auto; height: 100%; box-sizing: border-box; }
+        .wrap { position: relative; width: 100%; height: ${chartHeight}px; }
+      </style>
+    </head>
+    <body>
+      <div class="wrap"><canvas id="c"></canvas></div>
+      <script>
+        new Chart(document.getElementById("c"), {
+          type: "bar",
+          data: {
+            labels: ${safeLabels},
+            datasets: [{ label: "Total Hadir (√)", data: ${safeData}, backgroundColor: "#7e22ce", borderRadius: 6 }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { stepSize: 1 } },
+              y: { ticks: { autoSkip: false, font: { size: 10 } } }
+            }
+          }
+        });
+      <\/script>
+    </body>
+    </html>`;
     }
 
     function updateSortControlsUI() {
@@ -3300,8 +3411,9 @@
       const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
       const dayOfWeek = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDay() : -1;
     
+      const targetKey = normalizeDateKey(dateStr);
       const sess = (dashboardData.sessions || []).find(
-        (s) => String(s.tanggal || "").trim() === dateStr
+        (s) => normalizeDateKey(s.tanggal) === targetKey
       );
     
       let statusLabel = "Belum ada sesi tercatat";
@@ -3335,6 +3447,8 @@
     
       card.classList.add("open");
     }
+
+    
     
     function renderHolidayCalendar() {
       const grid = document.getElementById("holidayCalendarGrid");
@@ -3356,8 +3470,10 @@
     
       const sessionMap = {};
       (dashboardData.sessions || []).forEach((s) => {
-        sessionMap[String(s.tanggal || "").trim()] = s;
+        const key = normalizeDateKey(s.tanggal);
+        if (key) sessionMap[key] = s;
       });
+      
     
       const firstDay = new Date(calViewYear, calViewMonth, 1);
       const startOffset = (firstDay.getDay() + 6) % 7;
@@ -3405,6 +3521,23 @@
       }
     
       grid.innerHTML = html;
+    }
+
+    function mountCalendarForActiveTab() {
+      const panel = document.getElementById("calendarPanel");
+      const monitorSection = document.getElementById("monitorSection");
+      const adminSlot = document.getElementById("adminCalendarSlot");
+      const statsGrid = document.getElementById("statsGrid");
+      if (!panel || !monitorSection || !adminSlot) return;
+    
+      if (activeTab === "admin" && isAdminAuthenticated) {
+        if (panel.parentElement !== adminSlot) adminSlot.appendChild(panel);
+      } else {
+        if (statsGrid && panel.parentElement !== monitorSection) {
+          monitorSection.insertBefore(panel, statsGrid);
+        }
+      }
+      renderHolidayCalendar();
     }
     
     document.getElementById("holidayCalendarGrid").addEventListener("click", (e) => {
