@@ -3435,23 +3435,23 @@
       const bodyEl = document.getElementById("calDetailBody");
       if (!card || !titleEl || !bodyEl) return;
     
-      const dayName = getDayNameId(dateStr);
-      const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const targetKey = normalizeDateKey(dateStr);
+      const dayName = getDayNameId(targetKey);
+      const m = String(targetKey || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
       const dayOfWeek = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDay() : -1;
     
-      const targetKey = normalizeDateKey(dateStr);
       const sess = (dashboardData.sessions || []).find(
         (s) => normalizeDateKey(s.tanggal) === targetKey
       );
     
-      let statusLabel = "Belum ada sesi tercatat";
-      if (dayOfWeek === 6) statusLabel = "Libur Rutin Halaqoh (Sabtu - Merah)";
-      else if (dayOfWeek === 0) statusLabel = "Libur Rutin Halaqoh (Ahad - Oranye)";
+      let suffix = "";
+      if (dayOfWeek === 6) suffix = " — Libur Rutin (Sabtu)";
+      else if (dayOfWeek === 0) suffix = " — Libur Rutin (Ahad)";
     
-      titleEl.textContent = `${dayName}, ${dateStr} — ${statusLabel}`;
+      titleEl.textContent = `${dayName}, ${targetKey}${suffix}`;
     
       if (!sess) {
-        bodyEl.innerHTML = `<p style="color:var(--muted);">Tidak ada data absensi pada tanggal ini. Klik <strong>Buka di Tab Admin</strong> jika ingin menginput sesi baru/pengganti.</p>`;
+        bodyEl.innerHTML = `<p style="color:var(--muted);">Tidak ada data absensi pada tanggal ini.</p>`;
       } else {
         const names = dashboardData.names || [];
         const hadir = [];
@@ -3473,8 +3473,14 @@
         `;
       }
     
-      card.classList.add("open");
-    }
+      const openAdminBtn = document.getElementById("calOpenAdminBtn");
+        if (openAdminBtn) {
+          openAdminBtn.style.display = activeTab === "admin" ? "none" : "";
+        }
+      
+        card.classList.add("open");
+      }
+    
 
     
     
