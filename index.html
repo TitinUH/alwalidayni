@@ -968,6 +968,336 @@
       overflow-wrap: anywhere;
     }
 
+    .session-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    .session-chips-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .date-chip-btn {
+      width: auto;
+      min-height: 32px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--lavender-soft);
+      color: var(--plum-dark);
+      border: 1px solid var(--lavender-border);
+    }
+
+    .date-chip-btn.active {
+      background: linear-gradient(135deg, #4c1d95, #7e22ce);
+      color: #fff;
+      border-color: #6b21a8;
+    }
+
+    /* Frame tergulir ~10 baris untuk daftar input Admin */
+    .input-list-frame {
+      max-height: 520px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 6px;
+      border: 1px solid var(--lavender-border);
+      border-radius: 12px;
+      background: #faf5ff;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Frame tergulir ~10 baris untuk tabel rekap Dashboard Jamaah */
+    .summary-table-frame {
+      max-height: 440px;
+      overflow: auto;
+      border: 1px solid var(--lavender-border);
+      border-radius: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .summary-table-frame table {
+      margin: 0;
+    }
+
+    /* Kalender Sesi & Hari Libur */
+    .cal-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-nav button {
+      width: auto;
+      min-height: 34px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+    }
+
+    .cal-month-label {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--plum-dark);
+      min-width: 140px;
+      text-align: center;
+    }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+    }
+
+    .cal-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 2px;
+      border-radius: 8px;
+      background: var(--lavender-soft);
+      color: var(--plum-dark);
+    }
+
+    .cal-weekday.wd-sabtu {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .cal-weekday.wd-ahad {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .cal-cell.empty {
+      min-height: 58px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+    }
+
+    button.cal-cell {
+      min-height: 62px;
+      padding: 6px 4px;
+      gap: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--lavender-border);
+      background: #ffffff;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      font-size: 0.85rem;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    button.cal-cell:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(76, 29, 149, 0.14);
+    }
+
+    button.cal-cell.has-session {
+      background: #f3e8ff;
+      border-color: #c084fc;
+      color: #4c1d95;
+    }
+
+    button.cal-cell.is-sabtu,
+    button.cal-cell.has-session.is-sabtu {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    button.cal-cell.is-ahad,
+    button.cal-cell.has-session.is-ahad {
+      background: #fff7ed;
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+
+    button.cal-cell.is-today {
+      outline: 2px solid var(--plum);
+      outline-offset: -2px;
+    }
+
+    button.cal-cell.is-selected {
+      outline: 2.5px solid var(--plum-dark);
+      box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.22);
+    }
+
+    button.cal-cell .cal-day-num {
+      color: inherit;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    button.cal-cell .cal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    button.cal-cell .cal-badge.badge-sesi {
+      background: #4c1d95;
+      color: #ffffff;
+      border: 1px solid #c4b5fd;
+    }
+
+    button.cal-cell .cal-badge.badge-sabtu {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    button.cal-cell .cal-badge.badge-ahad {
+      background: #ea580c;
+      color: #ffffff;
+    }
+
+    .cal-detail-card {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--lavender-border);
+      background: #fdfaff;
+      display: none;
+    }
+
+    .cal-detail-card.open {
+      display: block;
+    }
+
+    .cal-detail-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cal-detail-title {
+      font-weight: 700;
+      color: var(--plum-dark);
+      font-size: 0.96rem;
+    }
+
+    .cal-detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cal-detail-actions button {
+      width: auto;
+      min-height: 34px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+    }
+
+    .cal-detail-body p {
+      margin: 5px 0;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .weekend-warning {
+      display: none;
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .weekend-warning.show-sabtu {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .weekend-warning.show-ahad {
+      display: block;
+      background: #fff7ed;
+      color: #9a3412;
+      border-color: #fdba74;
+    }
+
+    /* Frame scroll / iframe Grafik Total Kehadiran di HP */
+    .hadir-chart-scroll-frame {
+      width: 100%;
+      max-height: 360px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border: 1px solid var(--lavender-border);
+      border-radius: 12px;
+      background: #fdfaff;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .hadir-chart-iframe {
+      display: none;
+      width: 100%;
+      height: 340px;
+      border: 0;
+      border-radius: 12px;
+      background: #fdfaff;
+    }
+
+    /* Slot kalender ringkas di Tab Admin */
+    .admin-cal-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--lavender-border);
+    }
+
     @media (max-width: 1200px) {
       .input-list {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1143,7 +1473,6 @@
         width: 100%;
       }
 
-      /* 2 baris x 2 kolom di HP: Kunci/Keluar Admin, Hadir, Absen, Total */
       .mobile-2x2-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1164,7 +1493,6 @@
         justify-content: center;
       }
 
-      /* 2 baris x 2 kolom di HP: Tambah Peserta, Set Semua Hadir, Kosongkan Pilihan, Salin Rekap */
       .mobile-2x2-actions {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1180,7 +1508,6 @@
         line-height: 1.2;
       }
 
-      /* Card peserta 1 baris ramping: nama di kiri, tombol Hadir & Absen di kanan */
       .input-list {
         grid-template-columns: minmax(0, 1fr);
       }
@@ -1288,6 +1615,52 @@
         min-height: 180px;
         font-size: 16px;
       }
+
+      .input-list-frame {
+        max-height: 420px;
+        padding: 4px;
+      }
+
+      .summary-table-frame {
+        max-height: 410px;
+      }
+
+      .cal-grid {
+        gap: 5px;
+      }
+
+      button.cal-cell {
+        min-height: 54px;
+        padding: 5px 2px;
+        gap: 3px;
+        border-radius: 9px;
+      }
+
+      button.cal-cell .cal-day-num {
+        font-size: 0.8rem;
+        line-height: 1.1;
+      }
+
+      button.cal-cell .cal-badge {
+        font-size: 0.62rem;
+        padding: 2px 4px;
+      }
+
+      .hadir-chart-scroll-frame.use-iframe {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        max-height: none;
+        overflow: visible;
+      }
+
+      .hadir-chart-scroll-frame.use-iframe #hadirChartBox {
+        display: none;
+      }
+
+      .hadir-chart-scroll-frame.use-iframe .hadir-chart-iframe {
+        display: block;
+      }
     }
 
     @media (max-width: 480px) {
@@ -1350,6 +1723,24 @@
       .chart-box {
         height: 210px;
       }
+
+      .cal-grid {
+        gap: 4px;
+      }
+
+      button.cal-cell {
+        min-height: 50px;
+        padding: 4px 1px;
+      }
+
+      button.cal-cell .cal-day-num {
+        font-size: 0.74rem;
+      }
+
+      button.cal-cell .cal-badge {
+        font-size: 0.56rem;
+        padding: 1.5px 3px;
+      }
     }
 
     @media (max-width: 360px) {
@@ -1386,405 +1777,6 @@
       .mobile-daily-cards { display: none !important; }
       .col-hide-xs { display: table-cell !important; }
     }
-
-    .session-chips-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 12px;
-      min-width: 0;
-    }
-    
-    .session-chips-label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    
-    .date-chip-btn {
-      width: auto;
-      min-height: 32px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: var(--lavender-soft);
-      color: var(--plum-dark);
-      border: 1px solid var(--lavender-border);
-    }
-    
-    .date-chip-btn.active {
-      background: linear-gradient(135deg, #4c1d95, #7e22ce);
-      color: #fff;
-      border-color: #6b21a8;
-    }
-
-    /* Frame tergulir ~10 baris untuk daftar input Admin */
-    .input-list-frame {
-      max-height: 520px; /* ~10 baris di HP / ~10 baris kartu kompak */
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 6px;
-      border: 1px solid var(--lavender-border);
-      border-radius: 12px;
-      background: #faf5ff;
-      -webkit-overflow-scrolling: touch;
-    }
-    
-    /* Frame tergulir ~10 baris untuk tabel rekap Dashboard Jamaah */
-    .summary-table-frame {
-      max-height: 440px; /* ~header + 10 baris peserta */
-      overflow: auto;
-      border: 1px solid var(--lavender-border);
-      border-radius: 12px;
-      -webkit-overflow-scrolling: touch;
-    }
-    
-    .summary-table-frame table {
-      margin: 0;
-    }
-    
-    @media (max-width: 768px) {
-      .input-list-frame {
-        max-height: 420px; /* ~10 baris 1-kolom ramping di HP */
-        padding: 4px;
-      }
-    
-      .summary-table-frame {
-        max-height: 410px;
-      }
-    }
-
-    /* Kalender Sesi & Hari Libur */
-    .cal-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    
-    .cal-nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    
-    .cal-nav button {
-      width: auto;
-      min-height: 34px;
-      padding: 4px 12px;
-      font-size: 0.85rem;
-    }
-    
-    .cal-month-label {
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--plum-dark);
-      min-width: 140px;
-      text-align: center;
-    }
-    
-    .cal-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.78rem;
-      margin-bottom: 10px;
-    }
-    
-    .cal-legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
-    }
-    
-    .cal-weekday {
-      text-align: center;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 6px 2px;
-      border-radius: 8px;
-      background: var(--lavender-soft);
-      color: var(--plum-dark);
-    }
-    
-    .cal-weekday.wd-sabtu {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-    
-    .cal-weekday.wd-ahad {
-      background: #ffedd5;
-      color: #c2410c;
-    }
-    
-    .cal-cell {
-      min-height: 58px;
-      padding: 6px 4px;
-      border-radius: 10px;
-      border: 1px solid var(--lavender-border);
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 3px;
-      font-size: 0.85rem;
-    }
-
-    /* Kontras warna teks tanggal di kalender (mengalahkan button { color: #fff; }) */
-    button.cal-cell {
-      color: var(--text); /* #2e1065 - ungu tua kontras di background putih */
-    }
-    
-    button.cal-cell.has-session {
-      background: #f3e8ff;
-      border-color: #c084fc;
-      color: #4c1d95;
-    }
-    
-    button.cal-cell.is-sabtu {
-      background: #fef2f2;
-      border-color: #fca5a5;
-      color: #991b1b;
-    }
-    
-    button.cal-cell.is-ahad {
-      background: #fff7ed;
-      border-color: #fdba74;
-      color: #9a3412;
-    }
-    
-    /* Jika tanggal sesi jatuh di Sabtu/Ahad, pertahankan kontras angka tanggalnya */
-    button.cal-cell.has-session.is-sabtu {
-      color: #991b1b;
-    }
-    
-    button.cal-cell.has-session.is-ahad {
-      color: #9a3412;
-    }
-    
-    button.cal-cell .cal-day-num {
-      color: inherit;
-    }
-    
-    .cal-cell.empty {
-      background: transparent;
-      border-color: transparent;
-    }
-    
-    .cal-cell.is-sabtu {
-      background: #fef2f2;
-      border-color: #fca5a5;
-      color: #b91c1c;
-    }
-    
-    .cal-cell.is-ahad {
-      background: #fff7ed;
-      border-color: #fdba74;
-      color: #c2410c;
-    }
-    
-    .cal-cell.has-session {
-      background: #f3e8ff;
-      border-color: #c084fc;
-    }
-    
-    .cal-cell.is-today {
-      outline: 2px solid var(--plum);
-      outline-offset: -2px;
-    }
-    
-    .cal-day-num {
-      font-weight: 700;
-      line-height: 1.1;
-    }
-    
-    .cal-badge {
-      font-size: 0.65rem;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 999px;
-      line-height: 1.25;
-      text-align: center;
-      white-space: nowrap;
-    }
-    
-    .cal-badge.badge-sabtu {
-      background: #fecaca;
-      color: #991b1b;
-    }
-    
-    .cal-badge.badge-ahad {
-      background: #fed7aa;
-      color: #9a3412;
-    }
-    
-    .cal-badge.badge-sesi {
-      background: #6b21a8;
-      color: #fff;
-    }
-    
-    @media (max-width: 768px) {
-      .cal-grid {
-        gap: 4px;
-      }
-      .cal-cell {
-        min-height: 48px;
-        padding: 4px 2px;
-        font-size: 0.78rem;
-      }
-      .cal-badge {
-        font-size: 0.58rem;
-        padding: 1px 3px;
-      }
-    }
-
-    .cal-cell {
-      cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    
-    .cal-cell:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 10px rgba(76, 29, 149, 0.14);
-    }
-    
-    .cal-cell.is-selected {
-      outline: 2.5px solid var(--plum-dark);
-      box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.22);
-    }
-    
-    .cal-detail-card {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--lavender-border);
-      background: #fdfaff;
-      display: none;
-    }
-    
-    .cal-detail-card.open {
-      display: block;
-    }
-    
-    .cal-detail-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    
-    .cal-detail-title {
-      font-weight: 700;
-      color: var(--plum-dark);
-      font-size: 0.96rem;
-    }
-    
-    .cal-detail-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    
-    .cal-detail-actions button {
-      width: auto;
-      min-height: 34px;
-      padding: 5px 11px;
-      font-size: 0.8rem;
-    }
-    
-    .cal-detail-body p {
-      margin: 5px 0;
-      font-size: 0.88rem;
-      line-height: 1.45;
-      overflow-wrap: anywhere;
-    }
-    
-    .weekend-warning {
-      display: none;
-      margin-bottom: 10px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-    }
-    
-    .weekend-warning.show-sabtu {
-      display: block;
-      background: #fef2f2;
-      color: #991b1b;
-      border-color: #fca5a5;
-    }
-    
-    .weekend-warning.show-ahad {
-      display: block;
-      background: #fff7ed;
-      color: #9a3412;
-      border-color: #fdba74;
-    }
-
-    /* Frame scroll / iframe Grafik Total Kehadiran di HP */
-    .hadir-chart-scroll-frame {
-      width: 100%;
-      max-height: 360px;
-      overflow-y: auto;
-      overflow-x: hidden;
-      border: 1px solid var(--lavender-border);
-      border-radius: 12px;
-      background: #fdfaff;
-      -webkit-overflow-scrolling: touch;
-    }
-    
-    .hadir-chart-iframe {
-      display: none;
-      width: 100%;
-      height: 340px;
-      border: 0;
-      border-radius: 12px;
-      background: #fdfaff;
-    }
-    
-    @media (max-width: 768px) {
-      .hadir-chart-scroll-frame.use-iframe {
-        border: 0;
-        padding: 0;
-        background: transparent;
-        max-height: none;
-        overflow: visible;
-      }
-    
-      .hadir-chart-scroll-frame.use-iframe #hadirChartBox {
-        display: none;
-      }
-    
-      .hadir-chart-scroll-frame.use-iframe .hadir-chart-iframe {
-        display: block;
-      }
-    }
-    
-    /* Slot kalender ringkas di Tab Admin */
-    .admin-cal-wrap {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--lavender-border);
-    }
-        
   </style>
 </head>
 <body>
