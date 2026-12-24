@@ -1543,6 +1543,42 @@
       gap: 3px;
       font-size: 0.85rem;
     }
+
+    /* Kontras warna teks tanggal di kalender (mengalahkan button { color: #fff; }) */
+    button.cal-cell {
+      color: var(--text); /* #2e1065 - ungu tua kontras di background putih */
+    }
+    
+    button.cal-cell.has-session {
+      background: #f3e8ff;
+      border-color: #c084fc;
+      color: #4c1d95;
+    }
+    
+    button.cal-cell.is-sabtu {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    
+    button.cal-cell.is-ahad {
+      background: #fff7ed;
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+    
+    /* Jika tanggal sesi jatuh di Sabtu/Ahad, pertahankan kontras angka tanggalnya */
+    button.cal-cell.has-session.is-sabtu {
+      color: #991b1b;
+    }
+    
+    button.cal-cell.has-session.is-ahad {
+      color: #9a3412;
+    }
+    
+    button.cal-cell .cal-day-num {
+      color: inherit;
+    }
     
     .cal-cell.empty {
       background: transparent;
