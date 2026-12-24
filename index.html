@@ -1455,6 +1455,166 @@
         max-height: 410px;
       }
     }
+
+    /* Kalender Sesi & Hari Libur */
+    .cal-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .cal-nav button {
+      width: auto;
+      min-height: 34px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+    }
+    
+    .cal-month-label {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--plum-dark);
+      min-width: 140px;
+      text-align: center;
+    }
+    
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+    }
+    
+    .cal-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    
+    .cal-weekday {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 2px;
+      border-radius: 8px;
+      background: var(--lavender-soft);
+      color: var(--plum-dark);
+    }
+    
+    .cal-weekday.wd-sabtu {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    
+    .cal-weekday.wd-ahad {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+    
+    .cal-cell {
+      min-height: 58px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--lavender-border);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 3px;
+      font-size: 0.85rem;
+    }
+    
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+    }
+    
+    .cal-cell.is-sabtu {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+    
+    .cal-cell.is-ahad {
+      background: #fff7ed;
+      border-color: #fdba74;
+      color: #c2410c;
+    }
+    
+    .cal-cell.has-session {
+      background: #f3e8ff;
+      border-color: #c084fc;
+    }
+    
+    .cal-cell.is-today {
+      outline: 2px solid var(--plum);
+      outline-offset: -2px;
+    }
+    
+    .cal-day-num {
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    
+    .cal-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.25;
+      text-align: center;
+      white-space: nowrap;
+    }
+    
+    .cal-badge.badge-sabtu {
+      background: #fecaca;
+      color: #991b1b;
+    }
+    
+    .cal-badge.badge-ahad {
+      background: #fed7aa;
+      color: #9a3412;
+    }
+    
+    .cal-badge.badge-sesi {
+      background: #6b21a8;
+      color: #fff;
+    }
+    
+    @media (max-width: 768px) {
+      .cal-grid {
+        gap: 4px;
+      }
+      .cal-cell {
+        min-height: 48px;
+        padding: 4px 2px;
+        font-size: 0.78rem;
+      }
+      .cal-badge {
+        font-size: 0.58rem;
+        padding: 1px 3px;
+      }
+    }
         
   </style>
 </head>
@@ -1528,6 +1688,25 @@
 
     <!-- DASHBOARD JAMAAH UMUM -->
     <div class="tab-section active" id="monitorSection">
+      <div class="panel" id="calendarPanel">
+        <h2 class="panel-title">Kalender Sesi &amp; Hari Libur (Sabtu &amp; Ahad)</h2>
+        <div class="cal-header">
+          <div class="cal-nav">
+            <button type="button" class="secondary" id="calPrevBtn" aria-label="Bulan sebelumnya">&laquo; Prev</button>
+            <span class="cal-month-label" id="calMonthLabel">-</span>
+            <button type="button" class="secondary" id="calNextBtn" aria-label="Bulan berikutnya">Next &raquo;</button>
+          </div>
+          <button type="button" class="secondary btn-auto" id="calTodayBtn">Bulan Ini</button>
+        </div>
+      
+        <div class="cal-legend">
+          <span class="cal-legend-item" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">Sabtu: Libur (Merah)</span>
+          <span class="cal-legend-item" style="background:#ffedd5;color:#c2410c;border:1px solid #fdba74;">Ahad: Libur (Oranye)</span>
+          <span class="cal-legend-item" style="background:#f3e8ff;color:#5b21b6;border:1px solid #c084fc;">Ada Sesi Tercatat</span>
+        </div>
+      
+        <div class="cal-grid" id="holidayCalendarGrid"></div>
+      </div>
       <div class="panel">
         <h2 class="panel-title">Filter Periode Bulan &amp; Tahun</h2>
         <div class="toolbar" style="margin-bottom:0;">
@@ -2303,6 +2482,7 @@
     function onPeriodFilterChange() {
       
       updatePeriodLabels();
+      syncCalendarToPeriodFilter();
       renderHarianChart(getFilteredSessions());
       renderMatrixTable(getFilteredSessions());
       renderMobileDailyCards(getFilteredSessions());
@@ -2437,6 +2617,7 @@
 
         populateYearOptions(dashboardData.sessions);
         updatePeriodLabels();
+        syncCalendarToPeriodFilter();
 
         const waktu = new Date(json.updatedAt || Date.now()).toLocaleString("id-ID");
         document.getElementById("lastSyncText").textContent = `Terakhir diperbarui: ${waktu}`;
@@ -2963,6 +3144,117 @@
     } else if (mobileQuery.addListener) {
       mobileQuery.addListener(onViewportModeChange);
     }
+
+    // State kalender (default mengikuti bulan/tahun saat ini)
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth(); // 0-11
+    
+    function syncCalendarToPeriodFilter() {
+      const mVal = document.getElementById("monthFilter").value;
+      const yVal = document.getElementById("yearFilter").value;
+      if (yVal !== "all") calViewYear = Number(yVal);
+      if (mVal !== "all") calViewMonth = Number(mVal) - 1;
+      renderHolidayCalendar();
+    }
+    
+    function renderHolidayCalendar() {
+      const grid = document.getElementById("holidayCalendarGrid");
+      const label = document.getElementById("calMonthLabel");
+      if (!grid || !label) return;
+    
+      const monthKey = String(calViewMonth + 1).padStart(2, "0");
+      label.textContent = `${MONTH_NAMES[monthKey]} ${calViewYear}`;
+    
+      const weekdays = [
+        { text: "Sen", cls: "" },
+        { text: "Sel", cls: "" },
+        { text: "Rab", cls: "" },
+        { text: "Kam", cls: "" },
+        { text: "Jum", cls: "" },
+        { text: "Sab", cls: "wd-sabtu" },
+        { text: "Ahd", cls: "wd-ahad" }
+      ];
+    
+      // Mapping tanggal sesi dari dashboardData
+      const sessionMap = {};
+      (dashboardData.sessions || []).forEach((s) => {
+        sessionMap[String(s.tanggal || "").trim()] = s;
+      });
+    
+      const firstDay = new Date(calViewYear, calViewMonth, 1);
+      // Ubah index getDay() (0=Ahad..6=Sabtu) menjadi Senin sebagai kolom pertama (0=Sen..6=Ahd)
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const todayStr = getTodayDateString();
+    
+      let html = weekdays
+        .map((w) => `<div class="cal-weekday ${w.cls}">${w.text}</div>`)
+        .join("");
+    
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="cal-cell empty"></div>`;
+      }
+    
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${calViewYear}-${monthKey}-${String(d).padStart(2, "0")}`;
+        const dayOfWeek = new Date(calViewYear, calViewMonth, d).getDay(); // 0=Ahad, 6=Sabtu
+        const sess = sessionMap[dateStr];
+    
+        const classes = ["cal-cell"];
+        let badgeHtml = "";
+    
+        if (dayOfWeek === 6) {
+          classes.push("is-sabtu");
+          badgeHtml = `<span class="cal-badge badge-sabtu">Libur</span>`;
+        } else if (dayOfWeek === 0) {
+          classes.push("is-ahad");
+          badgeHtml = `<span class="cal-badge badge-ahad">Libur</span>`;
+        }
+    
+        if (sess) {
+          classes.push("has-session");
+          badgeHtml = `<span class="cal-badge badge-sesi">${Number(sess.hadir || 0)}√</span>`;
+        }
+    
+        if (dateStr === todayStr) {
+          classes.push("is-today");
+        }
+    
+        html += `
+          <div class="${classes.join(" ")}" title="${escapeHtml(dateStr)}">
+            <span class="cal-day-num">${d}</span>
+            ${badgeHtml}
+          </div>
+        `;
+      }
+    
+      grid.innerHTML = html;
+    }
+    
+    document.getElementById("calPrevBtn").addEventListener("click", () => {
+      calViewMonth--;
+      if (calViewMonth < 0) {
+        calViewMonth = 11;
+        calViewYear--;
+      }
+      renderHolidayCalendar();
+    });
+    
+    document.getElementById("calNextBtn").addEventListener("click", () => {
+      calViewMonth++;
+      if (calViewMonth > 11) {
+        calViewMonth = 0;
+        calViewYear++;
+      }
+      renderHolidayCalendar();
+    });
+    
+    document.getElementById("calTodayBtn").addEventListener("click", () => {
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      renderHolidayCalendar();
+    });
 
     initDateInput();
     initAdminAuthState();
