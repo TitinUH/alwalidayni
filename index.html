@@ -1388,37 +1388,74 @@
     }
 
     .session-chips-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  margin-bottom: 12px;
-  min-width: 0;
-}
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+    
+    .session-chips-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    
+    .date-chip-btn {
+      width: auto;
+      min-height: 32px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--lavender-soft);
+      color: var(--plum-dark);
+      border: 1px solid var(--lavender-border);
+    }
+    
+    .date-chip-btn.active {
+      background: linear-gradient(135deg, #4c1d95, #7e22ce);
+      color: #fff;
+      border-color: #6b21a8;
+    }
 
-.session-chips-label {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.date-chip-btn {
-  width: auto;
-  min-height: 32px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  background: var(--lavender-soft);
-  color: var(--plum-dark);
-  border: 1px solid var(--lavender-border);
-}
-
-.date-chip-btn.active {
-  background: linear-gradient(135deg, #4c1d95, #7e22ce);
-  color: #fff;
-  border-color: #6b21a8;
-}
+    /* Frame tergulir ~10 baris untuk daftar input Admin */
+    .input-list-frame {
+      max-height: 520px; /* ~10 baris di HP / ~10 baris kartu kompak */
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 6px;
+      border: 1px solid var(--lavender-border);
+      border-radius: 12px;
+      background: #faf5ff;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Frame tergulir ~10 baris untuk tabel rekap Dashboard Jamaah */
+    .summary-table-frame {
+      max-height: 440px; /* ~header + 10 baris peserta */
+      overflow: auto;
+      border: 1px solid var(--lavender-border);
+      border-radius: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .summary-table-frame table {
+      margin: 0;
+    }
+    
+    @media (max-width: 768px) {
+      .input-list-frame {
+        max-height: 420px; /* ~10 baris 1-kolom ramping di HP */
+        padding: 4px;
+      }
+    
+      .summary-table-frame {
+        max-height: 410px;
+      }
+    }
+        
   </style>
 </head>
 <body>
@@ -1570,7 +1607,7 @@
           </div>
         </div>
 
-        <div class="table-wrap">
+        <div class="summary-table-frame">
           <table class="tbl-summary">
             <thead id="summaryHead"></thead>
             <tbody id="summaryBody"></tbody>
@@ -1646,7 +1683,8 @@
             </div>
           </div>
 
-          <div class="input-list" id="inputList"></div>
+          
+          <div class="input-list input-list-frame" id="inputList"></div>
         </div>
 
         <div class="panel" id="waPanel">
@@ -2283,8 +2321,10 @@
     }
 
     function renderInputForm() {
+      
       updateDraftCounters();
       const container = document.getElementById("inputList");
+      container.scrollTop = 0;
       const keyword = (document.getElementById("inputSearchName")?.value || "").toLowerCase().trim();
 
       const list = (dashboardData.participants || []).filter((p) =>
@@ -2647,6 +2687,8 @@
           </tr>
         `;
       }).join("");
+      const frame = document.querySelector(".summary-table-frame");
+      if (frame) frame.scrollTop = 0;
     }
 
     function toggleDailyCardDetail(dateKey) {
