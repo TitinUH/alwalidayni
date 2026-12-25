@@ -1,7 +1,9 @@
-const CACHE_NAME = "al-walidayni-4-pwa-v10";
+const CACHE_PREFIX = "al-walidayni-4-pwa-";
+const CACHE_NAME = CACHE_PREFIX + "v11";
+// Harus sama dengan alamat Chart.js di index.html
+const CHART_JS_URL = "https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js";
 const STATIC_ASSETS = [
   "./",
-  "./index.html",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
@@ -9,7 +11,13 @@ const STATIC_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all([
+        cache.addAll(STATIC_ASSETS.map((url) => new Request(url, { cache: "reload" }))),
+        // Gangguan CDN tidak boleh menggagalkan pemasangan
+        cache.add(CHART_JS_URL).catch(() => {})
+      ])
+    )
   );
   self.skipWaiting();
 });
@@ -19,43 +27,53 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          // Hanya hapus cache lama milik aplikasi ini, bukan milik situs lain di domain yang sama
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
+
+async function saveToCache(key, response) {
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(key, response);
+}
+
+// Halaman: utamakan versi terbaru dari internet, pakai cache hanya saat offline
+async function networkFirstPage(event) {
+  try {
+    const res = await fetch(event.request);
+    if (res.ok) event.waitUntil(saveToCache("./", res.clone()));
+    return res;
+  } catch (err) {
+    const cached = await caches.match("./");
+    if (cached) return cached;
+    throw err;
+  }
+}
+
+// Ikon, manifest, Chart.js: cache dulu agar cepat
+async function cacheFirst(event) {
+  const cached = await caches.match(event.request);
+  if (cached) return cached;
+  const res = await fetch(event.request);
+  if (res.ok) event.waitUntil(saveToCache(event.request, res.clone()));
+  return res;
+}
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
 
-  const url = new URL(req.url);
-
-  // Jangan meng-cache endpoint Google Apps Script agar data absensi selalu realtime
-  if (
-    url.hostname.includes("script.google.com") ||
-    url.hostname.includes("script.googleusercontent.com")
-  ) {
-    event.respondWith(fetch(req, { cache: "no-store" }));
+  if (req.mode === "navigate") {
+    event.respondWith(networkFirstPage(event));
     return;
   }
 
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((networkRes) => {
-        if (
-          networkRes &&
-          networkRes.status === 200 &&
-          url.origin === self.location.origin
-        ) {
-          const clone = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-        }
-        return networkRes;
-      });
-    })
-  );
+  // Permintaan lain (termasuk data absensi dari Google Apps Script) langsung ke internet
+  const isOwnFile = new URL(req.url).origin === self.location.origin;
+  if (isOwnFile || req.url === CHART_JS_URL) {
+    event.respondWith(cacheFirst(event));
+  }
 });

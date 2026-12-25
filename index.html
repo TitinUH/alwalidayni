@@ -6,9 +6,13 @@
 
   <meta name="theme-color" content="#6b21a8" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Laporan Halaqoh Tahsin Online Al Walidayni 4</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Jika versi Chart.js diganti, samakan juga CHART_JS_URL di sw.js dan nilai integrity -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"
+    integrity="sha384-QNblkbyxBIEDBeWMlGbRmPym07awAt0w3j/IL6gBfgQ85NJYarUUYonyyUpT8zPS" crossorigin="anonymous"
+    onerror="document.documentElement.classList.add('no-chart')"></script>
   <style>
     :root {
       --bg: #faf5ff;
@@ -356,6 +360,19 @@
       position: relative;
       width: 100%;
       height: 300px;
+    }
+
+    .no-chart .chart-box::after {
+      content: "Grafik tidak dapat dimuat. Periksa koneksi internet Anda.";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
     }
 
     .panel {
@@ -1271,15 +1288,6 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    .hadir-chart-iframe {
-      display: none;
-      width: 100%;
-      height: 340px;
-      border: 0;
-      border-radius: 12px;
-      background: #fdfaff;
-    }
-
     .admin-cal-wrap {
       margin-top: 12px;
       padding-top: 12px;
@@ -1392,7 +1400,6 @@
         padding-bottom: calc(24px + var(--safe-bottom));
       }
 
-      #adminSection.active .container,
       body.admin-unlocked .container {
         padding-bottom: calc(86px + var(--safe-bottom));
       }
@@ -1701,21 +1708,6 @@
         padding: 2px 4px;
       }
 
-      .hadir-chart-scroll-frame.use-iframe {
-        border: 0;
-        padding: 0;
-        background: transparent;
-        max-height: none;
-        overflow: visible;
-      }
-
-      .hadir-chart-scroll-frame.use-iframe #hadirChartBox {
-        display: none;
-      }
-
-      .hadir-chart-scroll-frame.use-iframe .hadir-chart-iframe {
-        display: block;
-      }
     }
 
     @media (max-width: 480px) {
@@ -1826,11 +1818,17 @@
 
     @media print {
       body { background: #fff; }
-      .toolbar, .live-bar, .tab-bar, .sticky-save-bar, #adminSection, #waPanel, .modal-backdrop, button, .floral-divider { display: none !important; }
+      .toolbar, .live-bar, .tab-bar, .sticky-save-bar, #adminSection, #waPanel, .modal-backdrop, button:not(.cal-cell), .floral-divider { display: none !important; }
       .panel, .stat-card, .header-card { box-shadow: none; break-inside: avoid; }
       .desktop-matrix-wrap { display: block !important; }
       .mobile-daily-cards { display: none !important; }
       .col-hide-xs { display: table-cell !important; }
+      .summary-table-frame, .table-wrap, .hadir-chart-scroll-frame { max-height: none !important; overflow: visible !important; }
+      th, td.sticky-col, th.sticky-col { position: static; }
+      tr { break-inside: avoid; }
+      .desktop-matrix-wrap table { min-width: 0; font-size: 7pt; }
+      .desktop-matrix-wrap th, .desktop-matrix-wrap td { padding: 2px; white-space: normal; overflow-wrap: anywhere; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
@@ -1975,7 +1973,6 @@
           <h2 class="panel-title">Grafik Total Kehadiran (√) per Peserta</h2>
           <div class="hadir-chart-scroll-frame" id="hadirChartFrame">
             <div class="chart-box" id="hadirChartBox"><canvas id="hadirChart"></canvas></div>
-            <iframe id="hadirChartIframe" class="hadir-chart-iframe" title="Grafik Total Kehadiran per Peserta"></iframe>
           </div>
         </div>
         <div class="panel">
@@ -1991,7 +1988,7 @@
       </div>
 
       <div class="panel">
-        <h2 class="panel-title">Rekap Kehadiran per Peserta</h2>
+        <h2 class="panel-title">Rekap Kehadiran per Peserta (Semua Periode)</h2>
         <div class="toolbar">
           <div class="toolbar-left">
             <input type="text" id="searchInput" placeholder="Cari nama peserta..." />
@@ -2205,6 +2202,11 @@
     let manualHolidays = {};
     let draftByName = {};
     let draftDirty = false;
+    let draftVersion = 0;          // naik setiap kali isian diubah pengguna
+    let draftDate = "";            // tanggal milik isian yang sedang tampil
+    let pendingParticipants = [];  // peserta baru yang belum tersimpan ke sheet
+    let latestLoadId = 0;
+    let waTextEdited = false;
     let hadirChartInstance = null;
     let proporsiChartInstance = null;
     let harianChartInstance = null;
@@ -2234,6 +2236,83 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function markDraftChanged() {
+      draftDirty = true;
+      draftVersion++;
+    }
+
+    function confirmDiscardDraft(includePending = false) {
+      const hasUnsaved = draftDirty || (includePending && pendingParticipants.length > 0);
+      return !hasUnsaved || window.confirm("Isian absen belum disimpan dan akan hilang. Lanjutkan?");
+    }
+
+    // Kelompokkan nama berdasarkan tanda: hadir (√), absen (x), selain itu tanpa info
+    function groupNamesByMark(marks) {
+      const groups = { hadir: [], absen: [], tanpaInfo: [] };
+      (dashboardData.names || []).forEach((nama) => {
+        const mark = marks ? marks[nama] : "";
+        if (mark === "√") groups.hadir.push(nama);
+        else if (mark === "x") groups.absen.push(nama);
+        else groups.tanpaInfo.push(nama);
+      });
+      return groups;
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      const copied = document.execCommand("copy");
+      temp.remove();
+      if (!copied) throw new Error("Penyalinan ditolak browser.");
+    }
+
+    async function fetchJson(url, options, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        if (!res.ok) throw new Error(`Server bermasalah (kode ${res.status}).`);
+        const body = await res.text();
+        try {
+          return JSON.parse(body);
+        } catch (_) {
+          throw new Error("Jawaban server tidak dikenali. Coba lagi beberapa saat.");
+        }
+      } catch (err) {
+        if (err.name === "AbortError") throw new Error("Server terlalu lama merespons.");
+        if (err instanceof TypeError) throw new Error("Tidak dapat terhubung ke server. Periksa koneksi internet.");
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function getLatestSessionDate() {
+      return (dashboardData.sessions || []).reduce((latest, s) => {
+        const key = normalizeDateKey(s.tanggal);
+        return key > latest ? key : latest;
+      }, "");
+    }
+
+    function addParticipantLocally(nama) {
+      dashboardData.names.push(nama);
+      dashboardData.participants.push({
+        no: dashboardData.names.length,
+        nama,
+        hadir: 0,
+        absen: 0,
+        terisi: 0,
+        pct: 0,
+        history: []
+      });
     }
 
     function setSyncStatus(mode, labelText) {
@@ -2324,7 +2403,7 @@
       const isOpen = body.classList.toggle("open");
       btn.setAttribute("aria-expanded", String(isOpen));
       if (isOpen) {
-        refreshWhatsAppPreview();
+        refreshWhatsAppIfUnedited();
       }
     }
 
@@ -2349,7 +2428,7 @@
         workspace.style.display = "block";
         stickyBar.classList.add("unlocked-bar");
         renderInputForm();
-        refreshWhatsAppPreview();
+        refreshWhatsAppIfUnedited();
       } else {
         loginPanel.style.display = "block";
         workspace.style.display = "none";
@@ -2382,8 +2461,10 @@
     }
 
     function handleAdminLogout() {
+      if (!confirmDiscardDraft(true)) return;
       isAdminAuthenticated = false;
-      draftDirty = false;
+      dropPendingParticipants();
+      syncDraftFromSelectedDate();
       try {
         localStorage.removeItem(ADMIN_STORAGE_KEY);
         sessionStorage.removeItem(ADMIN_STORAGE_KEY);
@@ -2421,7 +2502,12 @@
     function initDateInput() {
       const inp = document.getElementById("tanggalInput");
       if (!inp.value) inp.value = getTodayDateString();
+      draftDate = inp.value;
       inp.addEventListener("change", () => {
+        if (!confirmDiscardDraft()) {
+          inp.value = draftDate;
+          return;
+        }
         checkAdminWeekendWarning();
         syncDraftFromSelectedDate();
       });
@@ -2429,15 +2515,10 @@
 
     function updateDraftCounters() {
       const names = dashboardData.names || [];
-      let hadirCount = 0;
-      let absenCount = 0;
-      let emptyCount = 0;
-
-      names.forEach((n) => {
-        if (draftByName[n] === "√") hadirCount++;
-        else if (draftByName[n] === "x") absenCount++;
-        else emptyCount++;
-      });
+      const groups = groupNamesByMark(draftByName);
+      const hadirCount = groups.hadir.length;
+      const absenCount = groups.absen.length;
+      const emptyCount = groups.tanpaInfo.length;
 
       document.getElementById("draftHadirCount").textContent = `Peserta Hadir: ${hadirCount}`;
       document.getElementById("draftAbsenCount").textContent = `Peserta Absen: ${absenCount}`;
@@ -2451,16 +2532,7 @@
       const statusEl = document.getElementById("saveStatus");
       const names = dashboardData.names || [];
 
-      const hadirNames = [];
-      const absenNames = [];
-      const tanpaInfoNames = [];
-
-      names.forEach((nama) => {
-        const st = draftByName[nama] || "";
-        if (st === "√") hadirNames.push(nama);
-        else if (st === "x") absenNames.push(nama);
-        else tanpaInfoNames.push(nama);
-      });
+      const { hadir: hadirNames, absen: absenNames, tanpaInfo: tanpaInfoNames } = groupNamesByMark(draftByName);
 
       const summaryText = [
         `*REKAP KEHADIRAN HARIAN — AL WALIDAYNI 4*`,
@@ -2479,16 +2551,7 @@
       ].join("\n");
 
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(summaryText);
-        } else {
-          const temp = document.createElement("textarea");
-          temp.value = summaryText;
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand("copy");
-          document.body.removeChild(temp);
-        }
+        await copyText(summaryText);
         statusEl.textContent = `Rekap tanggal ${tanggal} berhasil disalin!`;
         setTimeout(() => { statusEl.textContent = ""; }, 3500);
       } catch (_) {
@@ -2515,18 +2578,10 @@
         return false;
       }
 
-      dashboardData.names.push(cleanName);
-      dashboardData.participants.push({
-        no: dashboardData.names.length,
-        nama: cleanName,
-        hadir: 0,
-        absen: 0,
-        terisi: 0,
-        pct: 0,
-        history: []
-      });
+      addParticipantLocally(cleanName);
+      pendingParticipants.push(cleanName);
       draftByName[cleanName] = "";
-      draftDirty = true;
+      markDraftChanged();
 
       inputEl.value = "";
       modalStatusEl.textContent = `"${cleanName}" ditambahkan.`;
@@ -2536,7 +2591,6 @@
     }
 
     function populateYearOptions(sessions) {
-      const mainMonth = document.getElementById("monthFilter");
       const mainYear = document.getElementById("yearFilter");
 
       const prevMainYear = mainYear.value;
@@ -2555,16 +2609,24 @@
 
       mainYear.innerHTML = optionsHtml;
 
-      if (prevMainYear && Array.from(mainYear.options).some((o) => o.value === prevMainYear)) {
+      if (Array.from(mainYear.options).some((o) => o.value === prevMainYear)) {
         mainYear.value = prevMainYear;
-      } else if (!hasInitializedPeriod && sessions && sessions.length > 0) {
-        const latestMatch = String(sessions[sessions.length - 1].tanggal || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
-        if (latestMatch) {
-          mainYear.value = latestMatch[1];
-          mainMonth.value = latestMatch[2];
-        }
-        hasInitializedPeriod = true;
       }
+    }
+
+    // Saat data pertama kali masuk, tampilkan bulan sesi terakhir (kecuali filter sudah dipilih pengguna)
+    function initPeriodToLatestSession() {
+      if (hasInitializedPeriod) return;
+      const latest = getLatestSessionDate().match(/^(\d{4})-(\d{2})-/);
+      if (!latest) return;
+      hasInitializedPeriod = true;
+
+      const monthEl = document.getElementById("monthFilter");
+      const yearEl = document.getElementById("yearFilter");
+      if (monthEl.value !== "all" || yearEl.value !== "all") return;
+      yearEl.value = latest[1];
+      monthEl.value = latest[2];
+      syncCalendarToPeriodFilter();
     }
 
     function getSessionsByMonthYear(monthVal, yearVal) {
@@ -2738,7 +2800,13 @@
       return output.join("\n");
     }
 
+    // Pembaruan otomatis tidak boleh menimpa teks yang sudah diedit manual
+    function refreshWhatsAppIfUnedited() {
+      if (!waTextEdited) refreshWhatsAppPreview();
+    }
+
     function refreshWhatsAppPreview() {
+      waTextEdited = false;
       const filtered = getWaFilteredSessions();
       document.getElementById("waPeriodBadge").textContent = getWaPeriodLabelText();
       document.getElementById("waSummaryText").value = buildWhatsAppSummary(filtered);
@@ -2746,19 +2814,13 @@
     }
 
     async function copyWhatsAppSummary() {
-      refreshWhatsAppPreview();
+      refreshWhatsAppIfUnedited();
       const text = document.getElementById("waSummaryText").value;
       const statusEl = document.getElementById("copyStatus");
       if (!text.trim()) return;
 
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          const ta = document.getElementById("waSummaryText");
-          ta.select();
-          document.execCommand("copy");
-        }
+        await copyText(text);
         statusEl.textContent = `Ringkasan (${getWaPeriodLabelText()}) berhasil disalin!`;
         setTimeout(() => { statusEl.textContent = ""; }, 3500);
       } catch (_) {
@@ -2767,7 +2829,7 @@
     }
 
     function openWhatsAppWithText() {
-      refreshWhatsAppPreview();
+      refreshWhatsAppIfUnedited();
       const text = document.getElementById("waSummaryText").value;
       if (!text.trim()) return;
       const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -2794,12 +2856,19 @@
       renderHarianChart(getFilteredSessions());
       renderMatrixTable(getFilteredSessions());
       renderMobileDailyCards(getFilteredSessions());
-      refreshWhatsAppPreview();
+    }
+
+    function dropPendingParticipants() {
+      const isPending = (nama) => pendingParticipants.includes(nama);
+      dashboardData.names = dashboardData.names.filter((n) => !isPending(n));
+      dashboardData.participants = dashboardData.participants.filter((p) => !isPending(p.nama));
+      pendingParticipants = [];
     }
 
     function syncDraftFromSelectedDate() {
       draftDirty = false;
       const selectedDate = document.getElementById("tanggalInput").value;
+      draftDate = selectedDate;
       const foundSession = (dashboardData.sessions || []).find((s) => normalizeDateKey(s.tanggal) === selectedDate);
       draftByName = {};
       (dashboardData.names || []).forEach((nama) => {
@@ -2846,7 +2915,7 @@
 
     function setDraftStatus(nama, status) {
       draftByName[nama] = draftByName[nama] === status ? "" : status;
-      draftDirty = true;
+      markDraftChanged();
       renderInputForm();
     }
 
@@ -2861,6 +2930,12 @@
         return;
       }
 
+      if ((dashboardData.names || []).length === 0) {
+        showError("Daftar peserta belum dimuat, jadi absensi belum bisa disimpan. Tekan REFRESH lalu coba lagi.");
+        return;
+      }
+
+      const savedVersion = draftVersion;
       const records = (dashboardData.names || []).map((nama) => ({
         nama,
         status: draftByName[nama] || ""
@@ -2875,23 +2950,25 @@
 
       try {
         const baseUrl = APPS_SCRIPT_URL.split("?")[0];
-        const res = await fetch(baseUrl, {
+        const json = await fetchJson(baseUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ tanggal, records })
-        });
-        const json = await res.json();
+        }, 60000);
         if (!json.ok) {
           throw new Error(json.error || "Gagal menyimpan data absensi.");
         }
 
-        draftDirty = false;
+        // Isian yang diubah selagi proses simpan berjalan tetap dianggap belum tersimpan
+        if (draftVersion === savedVersion) draftDirty = false;
+        const savedNames = new Set(records.map((rec) => rec.nama));
+        pendingParticipants = pendingParticipants.filter((nama) => !savedNames.has(nama));
         statusEl.textContent = `Tersimpan (${json.updatedCount} peserta, Tanggal ${json.tanggal}).`;
         document.getElementById("addParticipantStatus").textContent = "";
-        await loadRealtimeData(true);
+        await loadRealtimeData();
       } catch (err) {
         statusEl.textContent = "";
-        showError(`Gagal mengirim POST absensi: ${err.message}`);
+        showError(`Absensi belum dipastikan tersimpan: ${err.message} Isian Anda masih ada, silakan coba simpan lagi.`);
       } finally {
         btn.disabled = false;
         stickyBtn.disabled = false;
@@ -2906,49 +2983,64 @@
       box.textContent = msg || "";
     }
 
-    async function loadRealtimeData(force = false) {
-      if (draftDirty && !force) {
+    // background: dilewati selama ada isian yang belum disimpan (auto refresh)
+    // discardDraft: pengguna sudah setuju isian yang belum disimpan dibuang
+    async function loadRealtimeData({ background = false, discardDraft = false } = {}) {
+      if (background && draftDirty) {
         setSyncStatus("ok", "Ditunda: belum disimpan");
         return;
       }
 
+      const loadId = ++latestLoadId;
+      const startVersion = draftVersion;
       setSyncStatus("sync", "Menyinkronkan...");
       showError("");
 
       try {
         const baseUrl = APPS_SCRIPT_URL.split("?")[0];
-        const res = await fetch(`${baseUrl}?mode=json&t=${Date.now()}`, { cache: "no-store" });
-        const json = await res.json();
+        const json = await fetchJson(`${baseUrl}?mode=json&t=${Date.now()}`, { cache: "no-store" }, 45000);
+        if (loadId !== latestLoadId) return; // sudah ada permintaan yang lebih baru
         if (!json.ok) {
           throw new Error(json.error || "Gagal mengambil data dari Google Sheets.");
         }
+
+        const editedWhileLoading = draftVersion !== startVersion;
+        const keepDraft = draftDirty && (editedWhileLoading || !discardDraft);
+        if (discardDraft && !keepDraft) pendingParticipants = [];
 
         dashboardData = {
           names: json.names || [],
           sessions: json.sessions || [],
           participants: json.participants || []
         };
+        pendingParticipants = pendingParticipants.filter((nama) => !dashboardData.names.includes(nama));
+        pendingParticipants.forEach(addParticipantLocally);
 
         populateYearOptions(dashboardData.sessions);
+        initPeriodToLatestSession();
         updatePeriodLabels();
-        syncCalendarToPeriodFilter();
 
         const waktu = new Date(json.updatedAt || Date.now()).toLocaleString("id-ID");
         document.getElementById("lastSyncText").textContent = `Terakhir diperbarui: ${waktu}`;
         setSyncStatus("ok", "Realtime");
 
         renderStats();
-        syncDraftFromSelectedDate();
+        if (keepDraft) renderInputForm();
+        else syncDraftFromSelectedDate();
+
+        if (selectedCalendarDate) openCalendarDateDetail(selectedCalendarDate);
+        else renderHolidayCalendar();
 
         if (activeTab === "monitor") {
-          renderCharts();
           renderSummaryTable();
           renderMatrixTable(getFilteredSessions());
           renderMobileDailyCards(getFilteredSessions());
+          renderCharts();
         } else {
-          refreshWhatsAppPreview();
+          refreshWhatsAppIfUnedited();
         }
       } catch (err) {
+        if (loadId !== latestLoadId) return;
         setSyncStatus("error", "Offline / Gagal");
         showError(`Gagal memuat data realtime: ${err.message}`);
       }
@@ -2979,17 +3071,18 @@
         <div class="stat-card">
           <div class="stat-label">Total Hadir (√)</div>
           <div class="stat-value">${totalHadir}</div>
-          <div class="stat-note">Akumulasi kehadiran</div>
+          <div class="stat-note">Semua periode</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Rata-Rata Kehadiran</div>
           <div class="stat-value">${rataPct}%</div>
-          <div class="stat-note">Absen (x): ${totalAbsen}</div>
+          <div class="stat-note">Semua periode • Absen (x): ${totalAbsen}</div>
         </div>
       `;
     }
 
     function renderHarianChart(filteredSessions) {
+      if (typeof Chart === "undefined") return;
       const mobile = isMobile();
       const tglLabels = (filteredSessions || []).map((s) => s.tanggal);
       const hadirPerTgl = (filteredSessions || []).map((s) => s.hadir || 0);
@@ -3030,6 +3123,7 @@
     }
 
     function renderCharts() {
+      if (typeof Chart === "undefined") return; // dipanggil lagi setelah Chart.js selesai dimuat
       const mobile = isMobile();
       const peserta = dashboardData.participants || [];
       const labels = peserta.map((p) => p.nama);
@@ -3074,58 +3168,6 @@
       });
 
       renderHarianChart(getFilteredSessions());
-      syncMobileHadirChartIframe(labels, hadirData);
-    }
-
-    function syncMobileHadirChartIframe(labels, hadirData) {
-      const frame = document.getElementById("hadirChartFrame");
-      const iframe = document.getElementById("hadirChartIframe");
-      if (!frame || !iframe) return;
-
-      if (!isMobile()) {
-        frame.classList.remove("use-iframe");
-        return;
-      }
-
-      frame.classList.add("use-iframe");
-      const chartHeight = Math.max(280, labels.length * 24 + 60);
-      const safeLabels = JSON.stringify(labels);
-      const safeData = JSON.stringify(hadirData);
-
-      iframe.srcdoc = `<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"><\/script>
-  <style>
-    html, body { margin: 0; padding: 6px; background: #fdfaff; overflow-y: auto; height: 100%; box-sizing: border-box; }
-    .wrap { position: relative; width: 100%; height: ${chartHeight}px; }
-  </style>
-</head>
-<body>
-  <div class="wrap"><canvas id="c"></canvas></div>
-  <script>
-    new Chart(document.getElementById("c"), {
-      type: "bar",
-      data: {
-        labels: ${safeLabels},
-        datasets: [{ label: "Total Hadir (√)", data: ${safeData}, backgroundColor: "#7e22ce", borderRadius: 6 }]
-      },
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { beginAtZero: true, ticks: { stepSize: 1 } },
-          y: { ticks: { autoSkip: false, font: { size: 10 } } }
-        }
-      }
-    });
-  <\/script>
-</body>
-</html>`;
     }
 
     function updateSortControlsUI() {
@@ -3218,7 +3260,6 @@
 
     function renderMobileDailyCards(sessionsToRender) {
       const container = document.getElementById("mobileDailyCards");
-      const names = dashboardData.names || [];
       const sessions = sessionsToRender || [];
 
       if (sessions.length === 0) {
@@ -3229,14 +3270,7 @@
       container.innerHTML = sessions.map((s, idx) => {
         const key = String(s.tanggal || idx);
         const isOpen = Boolean(expandedCardsByDate[key]);
-        const hadirNames = [];
-        const absenNames = [];
-
-        names.forEach((n) => {
-          const mark = s.marks ? s.marks[n] : "-";
-          if (mark === "√") hadirNames.push(n);
-          else if (mark === "x") absenNames.push(n);
-        });
+        const { hadir: hadirNames, absen: absenNames } = groupNamesByMark(s.marks);
 
         return `
           <div class="daily-card">
@@ -3355,17 +3389,7 @@
       if (!sess) {
         bodyEl.innerHTML = `<p style="color:var(--muted);">Tidak ada data absensi pada tanggal ini.</p>`;
       } else {
-        const names = dashboardData.names || [];
-        const hadir = [];
-        const absen = [];
-        const tanpaInfo = [];
-
-        names.forEach((n) => {
-          const mark = sess.marks ? sess.marks[n] : "";
-          if (mark === "√") hadir.push(n);
-          else if (mark === "x") absen.push(n);
-          else tanpaInfo.push(n);
-        });
+        const { hadir, absen, tanpaInfo } = groupNamesByMark(sess.marks);
 
         bodyEl.innerHTML = `
           <p><strong>Ringkasan:</strong> Hadir ${hadir.length} (√) • Absen ${absen.length} (x) • Tanpa Info ${tanpaInfo.length} (?)</p>
@@ -3373,11 +3397,6 @@
           <p><strong>Absen (x):</strong> ${absen.length ? escapeHtml(absen.join(", ")) : "-"}</p>
           <p><strong>Tanpa Info (?):</strong> ${tanpaInfo.length ? escapeHtml(tanpaInfo.join(", ")) : "-"}</p>
         `;
-      }
-
-      const openAdminBtn = document.getElementById("calOpenAdminBtn");
-      if (openAdminBtn) {
-        openAdminBtn.style.display = activeTab === "admin" ? "none" : "";
       }
 
       card.classList.add("open");
@@ -3467,6 +3486,7 @@
       } else {
         if (panel.parentElement !== monitorSection) monitorSection.prepend(panel);
       }
+      document.getElementById("calOpenAdminBtn").style.display = activeTab === "admin" ? "none" : "";
       renderHolidayCalendar();
     }
 
@@ -3482,8 +3502,7 @@
     document.getElementById("waDateFrom").addEventListener("change", refreshWhatsAppPreview);
     document.getElementById("waDateTo").addEventListener("change", refreshWhatsAppPreview);
     document.getElementById("waLatestBtn").addEventListener("click", () => {
-      const sessions = dashboardData.sessions || [];
-      const latest = sessions.length ? String(sessions[sessions.length - 1].tanggal || "") : getTodayDateString();
+      const latest = getLatestSessionDate() || getTodayDateString();
       document.getElementById("waDateFrom").value = latest;
       document.getElementById("waDateTo").value = latest;
       refreshWhatsAppPreview();
@@ -3511,14 +3530,17 @@
     });
 
     document.getElementById("copySelectedDateBtn").addEventListener("click", copySelectedDateSummary);
+    document.getElementById("waSummaryText").addEventListener("input", () => { waTextEdited = true; });
     document.getElementById("regenWaBtn").addEventListener("click", refreshWhatsAppPreview);
     document.getElementById("copyWaBtn").addEventListener("click", copyWhatsAppSummary);
     document.getElementById("openWaBtn").addEventListener("click", openWhatsAppWithText);
 
-    document.getElementById("refreshBtn").addEventListener("click", () => loadRealtimeData(true));
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      if (confirmDiscardDraft(true)) loadRealtimeData({ discardDraft: true });
+    });
     document.getElementById("autoRefreshChk").addEventListener("change", (e) => {
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-      if (e.target.checked) autoTimer = setInterval(() => loadRealtimeData(false), 30000);
+      if (e.target.checked) autoTimer = setInterval(() => loadRealtimeData({ background: true }), 30000);
     });
 
     const inputSearchEl = document.getElementById("inputSearchName");
@@ -3574,13 +3596,13 @@
 
     document.getElementById("allHadirBtn").addEventListener("click", () => {
       (dashboardData.names || []).forEach((nama) => { draftByName[nama] = "√"; });
-      draftDirty = true;
+      markDraftChanged();
       renderInputForm();
     });
 
     document.getElementById("clearDayBtn").addEventListener("click", () => {
       (dashboardData.names || []).forEach((nama) => { draftByName[nama] = ""; });
-      draftDirty = true;
+      markDraftChanged();
       renderInputForm();
     });
 
@@ -3624,9 +3646,12 @@
 
     document.getElementById("calOpenAdminBtn").addEventListener("click", () => {
       if (!selectedCalendarDate) return;
-      document.getElementById("tanggalInput").value = selectedCalendarDate;
-      checkAdminWeekendWarning();
-      syncDraftFromSelectedDate();
+      if (selectedCalendarDate !== draftDate) {
+        if (!confirmDiscardDraft()) return;
+        document.getElementById("tanggalInput").value = selectedCalendarDate;
+        checkAdminWeekendWarning();
+        syncDraftFromSelectedDate();
+      }
       switchTab("admin");
     });
 
@@ -3677,7 +3702,16 @@
     initDateInput();
     checkAdminWeekendWarning();
     initAdminAuthState();
-    loadRealtimeData(true);
+    loadRealtimeData();
+
+    // Chart.js dimuat dengan defer; gambar grafik jika data lebih dulu tiba
+    document.addEventListener("DOMContentLoaded", onViewportModeChange);
+
+    window.addEventListener("beforeunload", (e) => {
+      if (!draftDirty && pendingParticipants.length === 0) return;
+      e.preventDefault();
+      e.returnValue = "";
+    });
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
