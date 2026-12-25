@@ -393,13 +393,6 @@
       overflow-wrap: anywhere;
     }
 
-    .hadir-counter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
     .counter-chip {
       background: var(--lavender-soft);
       border: 1px solid var(--lavender-border);
@@ -1001,7 +994,6 @@
       border-color: #6b21a8;
     }
 
-    /* Frame tergulir ~10 baris untuk daftar input Admin */
     .input-list-frame {
       max-height: 520px;
       overflow-y: auto;
@@ -1013,7 +1005,6 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    /* Frame tergulir ~10 baris untuk tabel rekap Dashboard Jamaah */
     .summary-table-frame {
       max-height: 440px;
       overflow: auto;
@@ -1026,7 +1017,6 @@
       margin: 0;
     }
 
-    /* Kalender Sesi & Hari Libur */
     .cal-header {
       display: flex;
       flex-wrap: wrap;
@@ -1270,7 +1260,6 @@
       border-color: #fdba74;
     }
 
-    /* Frame scroll / iframe Grafik Total Kehadiran di HP */
     .hadir-chart-scroll-frame {
       width: 100%;
       max-height: 360px;
@@ -1291,11 +1280,77 @@
       background: #fdfaff;
     }
 
-    /* Slot kalender ringkas di Tab Admin */
     .admin-cal-wrap {
       margin-top: 12px;
       padding-top: 12px;
       border-top: 1px dashed var(--lavender-border);
+    }
+
+    .holiday-form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .holiday-form-row input[type="date"],
+    .holiday-form-row input[type="text"] {
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+
+    .holiday-form-row button {
+      width: auto;
+      min-height: 40px;
+      padding: 8px 14px;
+    }
+
+    .holiday-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .holiday-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .holiday-chip button {
+      width: auto;
+      min-height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #166534;
+      color: #fff;
+    }
+
+    .cal-legend-item.legend-manual {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    button.cal-cell.is-manual-holiday,
+    button.cal-cell.has-session.is-manual-holiday {
+      background: #f0fdf4;
+      border-color: #4ade80;
+      color: #166534;
+    }
+
+    button.cal-cell .cal-badge.badge-manual {
+      background: #16a34a;
+      color: #ffffff;
     }
 
     @media (max-width: 1200px) {
@@ -1777,80 +1832,6 @@
       .mobile-daily-cards { display: none !important; }
       .col-hide-xs { display: table-cell !important; }
     }
-
-
-    .manual-holiday-box {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--lavender-border);
-    }
-    
-    .holiday-form-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    
-    .holiday-form-row input[type="date"],
-    .holiday-form-row input[type="text"] {
-      flex: 1 1 180px;
-      min-width: 0;
-    }
-    
-    .holiday-form-row button {
-      width: auto;
-      min-height: 40px;
-      padding: 8px 14px;
-    }
-    
-    .holiday-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    
-    .holiday-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-    }
-    
-    .holiday-chip button {
-      width: auto;
-      min-height: 20px;
-      padding: 0 5px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      background: #166534;
-      color: #fff;
-    }
-    
-    .cal-legend-item.legend-manual {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-    }
-    
-    button.cal-cell.is-manual-holiday,
-    button.cal-cell.has-session.is-manual-holiday {
-      background: #f0fdf4;
-      border-color: #4ade80;
-      color: #166534;
-    }
-    
-    button.cal-cell .cal-badge.badge-manual {
-      background: #16a34a;
-      color: #ffffff;
-    }
   </style>
 </head>
 <body>
@@ -1933,16 +1914,16 @@
           </div>
           <button type="button" class="secondary btn-auto" id="calTodayBtn">Bulan Ini</button>
         </div>
-      
+
         <div class="cal-legend">
           <span class="cal-legend-item" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">Sabtu: Libur (Merah)</span>
           <span class="cal-legend-item" style="background:#ffedd5;color:#c2410c;border:1px solid #fdba74;">Ahad: Libur (Oranye)</span>
           <span class="cal-legend-item" style="background:#f3e8ff;color:#5b21b6;border:1px solid #c084fc;">Ada Sesi Tercatat</span>
           <span class="cal-legend-item legend-manual">Libur Lainnya (Hijau)</span>
         </div>
-      
+
         <div class="cal-grid" id="holidayCalendarGrid"></div>
-        
+
         <div class="cal-detail-card" id="calDetailCard" aria-live="polite">
           <div class="cal-detail-head">
             <span class="cal-detail-title" id="calDetailTitle">Pilih tanggal pada kalender</span>
@@ -1954,6 +1935,7 @@
           <div class="cal-detail-body" id="calDetailBody"></div>
         </div>
       </div>
+
       <div class="panel">
         <h2 class="panel-title">Filter Periode Bulan &amp; Tahun</h2>
         <div class="toolbar" style="margin-bottom:0;">
@@ -2059,7 +2041,7 @@
       </div>
     </div>
 
-    <!-- HALAMAN ADMIN (LOGIN PASSWORD + INPUT ABSEN + KIRIM WA) -->
+    <!-- HALAMAN ADMIN -->
     <div class="tab-section" id="adminSection">
       <div class="panel" id="adminLoginPanel">
         <div class="login-box">
@@ -2082,7 +2064,7 @@
           </div>
 
           <div class="weekend-warning" id="weekendWarningBox" role="alert"></div>
-          
+
           <div class="mobile-2x2-grid">
             <button type="button" class="secondary" id="adminLogoutBtn">Kunci / Keluar Admin</button>
             <span class="counter-chip hadir-chip" id="draftHadirCount">Peserta Hadir: 0</span>
@@ -2114,7 +2096,6 @@
             </div>
           </div>
 
-          
           <div class="input-list input-list-frame" id="inputList"></div>
           <div class="admin-cal-wrap" id="adminCalendarSlot"></div>
         </div>
@@ -2203,6 +2184,7 @@
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQlCE8KcLWY0I-Vet9wvAwRFHTc6CRC5y0sveF_CQuCAR5RwRsYK9oitjU7lnCftggVg/exec";
     const ADMIN_PASSWORD = "alwalidayni4";
     const ADMIN_STORAGE_KEY = "alwalidayni4_admin_unlocked_v1";
+    const MANUAL_HOLIDAY_STORAGE_KEY = "alwalidayni4_manual_holidays_v1";
 
     const MONTH_NAMES = {
       "01": "Januari",
@@ -2220,9 +2202,9 @@
     };
 
     let dashboardData = { names: [], sessions: [], participants: [] };
-    const MANUAL_HOLIDAY_STORAGE_KEY = "alwalidayni4_manual_holidays_v1";
     let manualHolidays = {};
     let draftByName = {};
+    let draftDirty = false;
     let hadirChartInstance = null;
     let proporsiChartInstance = null;
     let harianChartInstance = null;
@@ -2234,6 +2216,10 @@
 
     let sortField = "no";
     let sortDir = "asc";
+
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+    let selectedCalendarDate = "";
 
     const mobileQuery = window.matchMedia("(max-width: 768px)");
 
@@ -2255,6 +2241,81 @@
       const label = document.getElementById("syncLabelText");
       label.textContent = labelText || "Realtime";
       dot.classList.toggle("error", mode === "error");
+    }
+
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function normalizeDateKey(val) {
+      const s = String(val || "").trim();
+      const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+      return m ? m[1] : s;
+    }
+
+    function loadManualHolidays() {
+      try {
+        const raw = localStorage.getItem(MANUAL_HOLIDAY_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        manualHolidays = parsed && typeof parsed === "object" ? parsed : {};
+      } catch (_) {
+        manualHolidays = {};
+      }
+    }
+
+    function saveManualHolidays() {
+      try {
+        localStorage.setItem(MANUAL_HOLIDAY_STORAGE_KEY, JSON.stringify(manualHolidays));
+      } catch (_) {}
+    }
+
+    function renderManualHolidayList() {
+      const wrap = document.getElementById("manualHolidayList");
+      if (!wrap) return;
+
+      const keys = Object.keys(manualHolidays).sort();
+      if (keys.length === 0) {
+        wrap.innerHTML = `<span style="color:var(--muted);font-size:0.84rem;">Belum ada tanggal libur manual.</span>`;
+        return;
+      }
+
+      wrap.innerHTML = keys.map((dateStr) => {
+        const note = manualHolidays[dateStr];
+        const label = note ? `${dateStr} — ${note}` : dateStr;
+        return `
+          <span class="holiday-chip">
+            <span>${escapeHtml(label)}</span>
+            <button type="button" data-del-holiday="${escapeHtml(dateStr)}" aria-label="Hapus libur ${escapeHtml(dateStr)}">&times;</button>
+          </span>
+        `;
+      }).join("");
+    }
+
+    function addManualHoliday() {
+      const dateEl = document.getElementById("manualHolidayDate");
+      const noteEl = document.getElementById("manualHolidayNote");
+      const statusEl = document.getElementById("manualHolidayStatus");
+
+      const dateKey = normalizeDateKey(dateEl?.value || "");
+      const note = String(noteEl?.value || "").trim();
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+        statusEl.textContent = "Pilih tanggal libur yang valid.";
+        return;
+      }
+
+      manualHolidays[dateKey] = note || "Libur Manual";
+      saveManualHolidays();
+      if (noteEl) noteEl.value = "";
+      statusEl.textContent = `Tanggal ${dateKey} ditandai libur (hijau).`;
+
+      renderManualHolidayList();
+      renderHolidayCalendar();
+      if (selectedCalendarDate === dateKey) openCalendarDateDetail(dateKey);
     }
 
     function toggleWaSection() {
@@ -2322,6 +2383,7 @@
 
     function handleAdminLogout() {
       isAdminAuthenticated = false;
+      draftDirty = false;
       try {
         localStorage.removeItem(ADMIN_STORAGE_KEY);
         sessionStorage.removeItem(ADMIN_STORAGE_KEY);
@@ -2348,7 +2410,6 @@
         renderSummaryTable();
         renderMatrixTable(getFilteredSessions());
         renderMobileDailyCards(getFilteredSessions());
-        
       } else {
         renderAdminAuthView();
       }
@@ -2357,24 +2418,13 @@
       mountCalendarForActiveTab();
     }
 
-    function getTodayDateString() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function normalizeDateKey(val) {
-      const s = String(val || "").trim();
-      const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
-      return m ? m[1] : s;
-    }
-
     function initDateInput() {
       const inp = document.getElementById("tanggalInput");
       if (!inp.value) inp.value = getTodayDateString();
-      inp.addEventListener("change", syncDraftFromSelectedDate);
+      inp.addEventListener("change", () => {
+        checkAdminWeekendWarning();
+        syncDraftFromSelectedDate();
+      });
     }
 
     function updateDraftCounters() {
@@ -2382,13 +2432,13 @@
       let hadirCount = 0;
       let absenCount = 0;
       let emptyCount = 0;
-    
+
       names.forEach((n) => {
         if (draftByName[n] === "√") hadirCount++;
         else if (draftByName[n] === "x") absenCount++;
         else emptyCount++;
       });
-    
+
       document.getElementById("draftHadirCount").textContent = `Peserta Hadir: ${hadirCount}`;
       document.getElementById("draftAbsenCount").textContent = `Peserta Absen: ${absenCount}`;
       document.getElementById("draftTotalCount").textContent = `Total Peserta: ${names.length}`;
@@ -2400,18 +2450,18 @@
       const tanggal = document.getElementById("tanggalInput").value || getTodayDateString();
       const statusEl = document.getElementById("saveStatus");
       const names = dashboardData.names || [];
-    
+
       const hadirNames = [];
       const absenNames = [];
       const tanpaInfoNames = [];
-    
+
       names.forEach((nama) => {
         const st = draftByName[nama] || "";
         if (st === "√") hadirNames.push(nama);
         else if (st === "x") absenNames.push(nama);
         else tanpaInfoNames.push(nama);
       });
-    
+
       const summaryText = [
         `*REKAP KEHADIRAN HARIAN — AL WALIDAYNI 4*`,
         `Pengajar: *Titin Sumarni*`,
@@ -2427,7 +2477,7 @@
         `*Tanpa Info (?):*`,
         tanpaInfoNames.length > 0 ? tanpaInfoNames.map((n, i) => `${i + 1}. ${n}`).join("\n") : "-"
       ].join("\n");
-    
+
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(summaryText);
@@ -2476,6 +2526,7 @@
         history: []
       });
       draftByName[cleanName] = "";
+      draftDirty = true;
 
       inputEl.value = "";
       modalStatusEl.textContent = `"${cleanName}" ditambahkan.`;
@@ -2485,9 +2536,8 @@
     }
 
     function populateYearOptions(sessions) {
-      const mainMonth = document.getElementById("monthFilter");      
+      const mainMonth = document.getElementById("monthFilter");
       const mainYear = document.getElementById("yearFilter");
-     
 
       const prevMainYear = mainYear.value;
       const years = new Set();
@@ -2504,24 +2554,17 @@
       const optionsHtml = `<option value="all">Semua Tahun</option>` + sortedYears.map((y) => `<option value="${y}">${y}</option>`).join("");
 
       mainYear.innerHTML = optionsHtml;
-      
+
       if (prevMainYear && Array.from(mainYear.options).some((o) => o.value === prevMainYear)) {
         mainYear.value = prevMainYear;
-        
       } else if (!hasInitializedPeriod && sessions && sessions.length > 0) {
         const latestMatch = String(sessions[sessions.length - 1].tanggal || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
         if (latestMatch) {
           mainYear.value = latestMatch[1];
-         
           mainMonth.value = latestMatch[2];
-         
         }
         hasInitializedPeriod = true;
-      } else {
-        
       }
-
-     
     }
 
     function getSessionsByMonthYear(monthVal, yearVal) {
@@ -2542,19 +2585,12 @@
       return getSessionsByMonthYear(monthVal, yearVal);
     }
 
-    
-
     function formatPeriodText(monthVal, yearVal) {
       const monthText = monthVal === "all" ? "Semua Bulan" : (MONTH_NAMES[monthVal] || monthVal);
       const yearText = yearVal === "all" ? "Semua Tahun" : yearVal;
       return `Periode: ${monthText} ${yearText}`;
     }
 
-    
-
-
-
-    
     function getWaFilteredSessions() {
       const fromVal = String(document.getElementById("waDateFrom")?.value || "").trim();
       const toVal = String(document.getElementById("waDateTo")?.value || "").trim();
@@ -2613,11 +2649,11 @@
       const periodeTitle = getWaPeriodLabelText().replace(/^(Tanggal|Sesi):\s*/, "");
       const names = dashboardData.names || [];
       const sessions = filteredSessions || [];
-    
+
       let totalHadirPeriode = 0;
       let totalAbsenPeriode = 0;
       let totalTanpaInfoPeriode = 0;
-    
+
       const hadirPerPeserta = {};
       const absenPerPeserta = {};
       const tanpaInfoPerPeserta = {};
@@ -2626,7 +2662,7 @@
         absenPerPeserta[n] = 0;
         tanpaInfoPerPeserta[n] = 0;
       });
-    
+
       const linesHarian = sessions.map((s) => {
         let h = 0;
         let a = 0;
@@ -2634,7 +2670,7 @@
         const hadirNamaHari = [];
         const absenNamaHari = [];
         const tanpaInfoNamaHari = [];
-    
+
         names.forEach((n) => {
           const mark = s.marks ? s.marks[n] : "-";
           if (mark === "√") {
@@ -2651,11 +2687,11 @@
             if (sessions.length === 1) tanpaInfoNamaHari.push(n);
           }
         });
-    
+
         totalHadirPeriode += h;
         totalAbsenPeriode += a;
         totalTanpaInfoPeriode += tInfo;
-    
+
         if (sessions.length === 1) {
           return [
             `- Tanggal: *${s.tanggal}*`,
@@ -2666,10 +2702,10 @@
         }
         return `- ${s.tanggal}: Hadir ${h} (√) | Absen ${a} (x) | Tanpa Info ${tInfo} (?)`;
       });
-    
+
       const totalTerisi = totalHadirPeriode + totalAbsenPeriode;
       const rataPersen = totalTerisi > 0 ? ((totalHadirPeriode / totalTerisi) * 100).toFixed(1) : "0.0";
-    
+
       const output = [
         `*LAPORAN HALAQOH TAHSIN ONLINE AL WALIDAYNI 4*`,
         `Pengajar: *Titin Sumarni*`,
@@ -2686,7 +2722,7 @@
         `*Rincian Kehadiran:*`,
         linesHarian.length > 0 ? linesHarian.join("\n") : "- Belum ada data sesi pada tanggal terpilih."
       ];
-    
+
       if (sessions.length > 1) {
         const rekapPesertaLines = names.map((n, idx) => {
           const h = hadirPerPeserta[n] || 0;
@@ -2698,7 +2734,7 @@
         });
         output.push(``, `*Rekap Kehadiran Peserta:*`, rekapPesertaLines.join("\n"));
       }
-    
+
       return output.join("\n");
     }
 
@@ -2708,7 +2744,6 @@
       document.getElementById("waSummaryText").value = buildWhatsAppSummary(filtered);
       renderWaSessionChips();
     }
-   
 
     async function copyWhatsAppSummary() {
       refreshWhatsAppPreview();
@@ -2726,7 +2761,7 @@
         }
         statusEl.textContent = `Ringkasan (${getWaPeriodLabelText()}) berhasil disalin!`;
         setTimeout(() => { statusEl.textContent = ""; }, 3500);
-      } catch (err) {
+      } catch (_) {
         statusEl.textContent = "Gagal menyalin otomatis. Silakan salin manual dari kotak teks.";
       }
     }
@@ -2745,8 +2780,7 @@
         document.getElementById("yearFilter").value
       );
     }
-    
-   
+
     function updatePeriodLabels() {
       const label = getPeriodLabelText();
       document.getElementById("activePeriodBadge").textContent = label;
@@ -2755,7 +2789,6 @@
     }
 
     function onPeriodFilterChange() {
-      
       updatePeriodLabels();
       syncCalendarToPeriodFilter();
       renderHarianChart(getFilteredSessions());
@@ -2765,8 +2798,9 @@
     }
 
     function syncDraftFromSelectedDate() {
+      draftDirty = false;
       const selectedDate = document.getElementById("tanggalInput").value;
-      const foundSession = (dashboardData.sessions || []).find((s) => s.tanggal === selectedDate);
+      const foundSession = (dashboardData.sessions || []).find((s) => normalizeDateKey(s.tanggal) === selectedDate);
       draftByName = {};
       (dashboardData.names || []).forEach((nama) => {
         const mark = foundSession && foundSession.marks ? foundSession.marks[nama] : "";
@@ -2776,10 +2810,8 @@
     }
 
     function renderInputForm() {
-      
       updateDraftCounters();
       const container = document.getElementById("inputList");
-      container.scrollTop = 0;
       const keyword = (document.getElementById("inputSearchName")?.value || "").toLowerCase().trim();
 
       const list = (dashboardData.participants || []).filter((p) =>
@@ -2814,6 +2846,7 @@
 
     function setDraftStatus(nama, status) {
       draftByName[nama] = draftByName[nama] === status ? "" : status;
+      draftDirty = true;
       renderInputForm();
     }
 
@@ -2852,9 +2885,10 @@
           throw new Error(json.error || "Gagal menyimpan data absensi.");
         }
 
+        draftDirty = false;
         statusEl.textContent = `Tersimpan (${json.updatedCount} peserta, Tanggal ${json.tanggal}).`;
         document.getElementById("addParticipantStatus").textContent = "";
-        await loadRealtimeData();
+        await loadRealtimeData(true);
       } catch (err) {
         statusEl.textContent = "";
         showError(`Gagal mengirim POST absensi: ${err.message}`);
@@ -2872,7 +2906,12 @@
       box.textContent = msg || "";
     }
 
-    async function loadRealtimeData() {
+    async function loadRealtimeData(force = false) {
+      if (draftDirty && !force) {
+        setSyncStatus("ok", "Ditunda: belum disimpan");
+        return;
+      }
+
       setSyncStatus("sync", "Menyinkronkan...");
       showError("");
 
@@ -2963,28 +3002,15 @@
         data: {
           labels: tglLabels,
           datasets: [
-            {
-              label: "Hadir (√)",
-              data: hadirPerTgl,
-              backgroundColor: "#7e22ce",
-              borderRadius: 5
-            },
-            {
-              label: "Tidak Hadir (x)",
-              data: absenPerTgl,
-              backgroundColor: "#fb7185",
-              borderRadius: 5
-            }
+            { label: "Hadir (√)", data: hadirPerTgl, backgroundColor: "#7e22ce", borderRadius: 5 },
+            { label: "Tidak Hadir (x)", data: absenPerTgl, backgroundColor: "#fb7185", borderRadius: 5 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: {
-              position: "top",
-              labels: { boxWidth: mobile ? 10 : 40, font: { size: mobile ? 11 : 12 } }
-            }
+            legend: { position: "top", labels: { boxWidth: mobile ? 10 : 40, font: { size: mobile ? 11 : 12 } } }
           },
           scales: {
             x: {
@@ -3021,12 +3047,7 @@
         type: "bar",
         data: {
           labels,
-          datasets: [{
-            label: "Total Hadir (√)",
-            data: hadirData,
-            backgroundColor: "#7e22ce",
-            borderRadius: 6
-          }]
+          datasets: [{ label: "Total Hadir (√)", data: hadirData, backgroundColor: "#7e22ce", borderRadius: 6 }]
         },
         options: {
           indexAxis: mobile ? "y" : "x",
@@ -3034,14 +3055,8 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: mobile
-            ? {
-                x: { beginAtZero: true, ticks: { stepSize: 1 } },
-                y: { ticks: { autoSkip: false, font: { size: 11 } } }
-              }
-            : {
-                x: { ticks: { maxRotation: 65, minRotation: 40, font: { size: 10 } } },
-                y: { beginAtZero: true, ticks: { stepSize: 1 } }
-              }
+            ? { x: { beginAtZero: true, ticks: { stepSize: 1 } }, y: { ticks: { autoSkip: false, font: { size: 11 } } } }
+            : { x: { ticks: { maxRotation: 65, minRotation: 40, font: { size: 10 } } }, y: { beginAtZero: true, ticks: { stepSize: 1 } } }
         }
       });
 
@@ -3049,10 +3064,7 @@
         type: "doughnut",
         data: {
           labels: ["Hadir (√)", "Tidak Hadir (x)"],
-          datasets: [{
-            data: [totalHadir, totalAbsen],
-            backgroundColor: ["#7e22ce", "#e11d48"]
-          }]
+          datasets: [{ data: [totalHadir, totalAbsen], backgroundColor: ["#7e22ce", "#e11d48"] }]
         },
         options: {
           responsive: true,
@@ -3069,51 +3081,51 @@
       const frame = document.getElementById("hadirChartFrame");
       const iframe = document.getElementById("hadirChartIframe");
       if (!frame || !iframe) return;
-    
+
       if (!isMobile()) {
         frame.classList.remove("use-iframe");
         return;
       }
-    
+
       frame.classList.add("use-iframe");
       const chartHeight = Math.max(280, labels.length * 24 + 60);
       const safeLabels = JSON.stringify(labels);
       const safeData = JSON.stringify(hadirData);
-    
+
       iframe.srcdoc = `<!DOCTYPE html>
-    <html lang="id">
-    <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <script src="https://cdn.jsdelivr.net/npm/chart.js"><\/script>
-      <style>
-        html, body { margin: 0; padding: 6px; background: #fdfaff; overflow-y: auto; height: 100%; box-sizing: border-box; }
-        .wrap { position: relative; width: 100%; height: ${chartHeight}px; }
-      </style>
-    </head>
-    <body>
-      <div class="wrap"><canvas id="c"></canvas></div>
-      <script>
-        new Chart(document.getElementById("c"), {
-          type: "bar",
-          data: {
-            labels: ${safeLabels},
-            datasets: [{ label: "Total Hadir (√)", data: ${safeData}, backgroundColor: "#7e22ce", borderRadius: 6 }]
-          },
-          options: {
-            indexAxis: "y",
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { beginAtZero: true, ticks: { stepSize: 1 } },
-              y: { ticks: { autoSkip: false, font: { size: 10 } } }
-            }
-          }
-        });
-      <\/script>
-    </body>
-    </html>`;
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"><\/script>
+  <style>
+    html, body { margin: 0; padding: 6px; background: #fdfaff; overflow-y: auto; height: 100%; box-sizing: border-box; }
+    .wrap { position: relative; width: 100%; height: ${chartHeight}px; }
+  </style>
+</head>
+<body>
+  <div class="wrap"><canvas id="c"></canvas></div>
+  <script>
+    new Chart(document.getElementById("c"), {
+      type: "bar",
+      data: {
+        labels: ${safeLabels},
+        datasets: [{ label: "Total Hadir (√)", data: ${safeData}, backgroundColor: "#7e22ce", borderRadius: 6 }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, ticks: { stepSize: 1 } },
+          y: { ticks: { autoSkip: false, font: { size: 10 } } }
+        }
+      }
+    });
+  <\/script>
+</body>
+</html>`;
     }
 
     function updateSortControlsUI() {
@@ -3210,11 +3222,7 @@
       const sessions = sessionsToRender || [];
 
       if (sessions.length === 0) {
-        container.innerHTML = `
-          <div class="daily-card" style="text-align:center;color:var(--muted);">
-            Tidak ada data kehadiran pada bulan/tahun yang dipilih.
-          </div>
-        `;
+        container.innerHTML = `<div class="daily-card" style="text-align:center;color:var(--muted);">Tidak ada data kehadiran pada bulan/tahun yang dipilih.</div>`;
         return;
       }
 
@@ -3230,9 +3238,6 @@
           else if (mark === "x") absenNames.push(n);
         });
 
-        const hadirText = hadirNames.length > 0 ? escapeHtml(hadirNames.join(", ")) : "-";
-        const absenText = absenNames.length > 0 ? escapeHtml(absenNames.join(", ")) : "-";
-
         return `
           <div class="daily-card">
             <div class="daily-card-head">
@@ -3246,8 +3251,8 @@
               ${isOpen ? "Sembunyikan Daftar Nama ▲" : "Lihat Daftar Nama Hadir & Absen ▼"}
             </button>
             <div class="daily-card-detail ${isOpen ? "open" : ""}">
-              <p><strong>Hadir (√):</strong> ${hadirText}</p>
-              <p><strong>Absen (x):</strong> ${absenText}</p>
+              <p><strong>Hadir (√):</strong> ${hadirNames.length ? escapeHtml(hadirNames.join(", ")) : "-"}</p>
+              <p><strong>Absen (x):</strong> ${absenNames.length ? escapeHtml(absenNames.join(", ")) : "-"}</p>
             </div>
           </div>
         `;
@@ -3270,11 +3275,7 @@
 
       if (sessions.length === 0) {
         document.getElementById("matrixBody").innerHTML = `
-          <tr>
-            <td colspan="${names.length + 3}" style="color:#6b5b7b;padding:16px;">
-              Tidak ada data kehadiran pada bulan/tahun yang dipilih.
-            </td>
-          </tr>
+          <tr><td colspan="${names.length + 3}" style="color:#6b5b7b;padding:16px;">Tidak ada data kehadiran pada bulan/tahun yang dipilih.</td></tr>
         `;
         return;
       }
@@ -3287,23 +3288,192 @@
           return `<td style="color:#cbd5e1">-</td>`;
         }).join("");
 
-        return `
-          <tr>
-            <td class="sticky-col">${escapeHtml(s.tanggal)}</td>
-            <td><strong>${s.hadir}</strong></td>
-            <td>${s.absen}</td>
-            ${cells}
-          </tr>
-        `;
+        return `<tr><td class="sticky-col">${escapeHtml(s.tanggal)}</td><td><strong>${s.hadir}</strong></td><td>${s.absen}</td>${cells}</tr>`;
       }).join("");
     }
 
+    function getDayNameId(dateStr) {
+      const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return "";
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const names = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jum'at", "Sabtu"];
+      return names[dt.getDay()] || "";
+    }
+
+    function checkAdminWeekendWarning() {
+      const box = document.getElementById("weekendWarningBox");
+      const dateVal = String(document.getElementById("tanggalInput")?.value || "").trim();
+      if (!box) return;
+
+      box.className = "weekend-warning";
+      box.textContent = "";
+
+      const m = dateVal.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return;
+
+      const dayOfWeek = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDay();
+      if (dayOfWeek === 6) {
+        box.classList.add("show-sabtu");
+        box.textContent = `Peringatan: Tanggal ${dateVal} adalah hari Sabtu (jadwal halaqoh libur - tanda merah). Pastikan memang ada sesi pengganti sebelum menyimpan.`;
+      } else if (dayOfWeek === 0) {
+        box.classList.add("show-ahad");
+        box.textContent = `Peringatan: Tanggal ${dateVal} adalah hari Ahad (jadwal halaqoh libur - tanda oranye). Pastikan memang ada sesi pengganti sebelum menyimpan.`;
+      }
+    }
+
+    function syncCalendarToPeriodFilter() {
+      const mVal = document.getElementById("monthFilter").value;
+      const yVal = document.getElementById("yearFilter").value;
+      if (yVal !== "all") calViewYear = Number(yVal);
+      if (mVal !== "all") calViewMonth = Number(mVal) - 1;
+      renderHolidayCalendar();
+    }
+
+    function openCalendarDateDetail(dateStr) {
+      selectedCalendarDate = dateStr;
+      renderHolidayCalendar();
+
+      const card = document.getElementById("calDetailCard");
+      const titleEl = document.getElementById("calDetailTitle");
+      const bodyEl = document.getElementById("calDetailBody");
+      if (!card || !titleEl || !bodyEl) return;
+
+      const targetKey = normalizeDateKey(dateStr);
+      const dayName = getDayNameId(targetKey);
+      const m = String(targetKey || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const dayOfWeek = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDay() : -1;
+
+      const sess = (dashboardData.sessions || []).find((s) => normalizeDateKey(s.tanggal) === targetKey);
+
+      let suffix = "";
+      if (manualHolidays[targetKey]) suffix = ` — Libur Lainnya (${manualHolidays[targetKey]})`;
+      else if (dayOfWeek === 6) suffix = " — Libur Rutin (Sabtu)";
+      else if (dayOfWeek === 0) suffix = " — Libur Rutin (Ahad)";
+
+      titleEl.textContent = `${dayName}, ${targetKey}${suffix}`;
+
+      if (!sess) {
+        bodyEl.innerHTML = `<p style="color:var(--muted);">Tidak ada data absensi pada tanggal ini.</p>`;
+      } else {
+        const names = dashboardData.names || [];
+        const hadir = [];
+        const absen = [];
+        const tanpaInfo = [];
+
+        names.forEach((n) => {
+          const mark = sess.marks ? sess.marks[n] : "";
+          if (mark === "√") hadir.push(n);
+          else if (mark === "x") absen.push(n);
+          else tanpaInfo.push(n);
+        });
+
+        bodyEl.innerHTML = `
+          <p><strong>Ringkasan:</strong> Hadir ${hadir.length} (√) • Absen ${absen.length} (x) • Tanpa Info ${tanpaInfo.length} (?)</p>
+          <p><strong>Hadir (√):</strong> ${hadir.length ? escapeHtml(hadir.join(", ")) : "-"}</p>
+          <p><strong>Absen (x):</strong> ${absen.length ? escapeHtml(absen.join(", ")) : "-"}</p>
+          <p><strong>Tanpa Info (?):</strong> ${tanpaInfo.length ? escapeHtml(tanpaInfo.join(", ")) : "-"}</p>
+        `;
+      }
+
+      const openAdminBtn = document.getElementById("calOpenAdminBtn");
+      if (openAdminBtn) {
+        openAdminBtn.style.display = activeTab === "admin" ? "none" : "";
+      }
+
+      card.classList.add("open");
+    }
+
+    function renderHolidayCalendar() {
+      const grid = document.getElementById("holidayCalendarGrid");
+      const label = document.getElementById("calMonthLabel");
+      if (!grid || !label) return;
+
+      const monthKey = String(calViewMonth + 1).padStart(2, "0");
+      label.textContent = `${MONTH_NAMES[monthKey]} ${calViewYear}`;
+
+      const weekdays = [
+        { text: "Sen", cls: "" },
+        { text: "Sel", cls: "" },
+        { text: "Rab", cls: "" },
+        { text: "Kam", cls: "" },
+        { text: "Jum", cls: "" },
+        { text: "Sab", cls: "wd-sabtu" },
+        { text: "Ahd", cls: "wd-ahad" }
+      ];
+
+      const sessionMap = {};
+      (dashboardData.sessions || []).forEach((s) => {
+        const key = normalizeDateKey(s.tanggal);
+        if (key) sessionMap[key] = s;
+      });
+
+      const firstDay = new Date(calViewYear, calViewMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const todayStr = getTodayDateString();
+
+      let html = weekdays.map((w) => `<div class="cal-weekday ${w.cls}">${w.text}</div>`).join("");
+      for (let i = 0; i < startOffset; i++) html += `<div class="cal-cell empty"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${calViewYear}-${monthKey}-${String(d).padStart(2, "0")}`;
+        const dayOfWeek = new Date(calViewYear, calViewMonth, d).getDay();
+        const sess = sessionMap[dateStr];
+        const manualNote = manualHolidays[dateStr] || "";
+
+        const classes = ["cal-cell"];
+        let badgeHtml = "";
+
+        if (dayOfWeek === 6) {
+          classes.push("is-sabtu");
+          badgeHtml = `<span class="cal-badge badge-sabtu">Libur</span>`;
+        } else if (dayOfWeek === 0) {
+          classes.push("is-ahad");
+          badgeHtml = `<span class="cal-badge badge-ahad">Libur</span>`;
+        }
+
+        if (sess) {
+          classes.push("has-session");
+          badgeHtml = `<span class="cal-badge badge-sesi">${Number(sess.hadir || 0)}√</span>`;
+        }
+
+        if (manualNote) {
+          classes.push("is-manual-holiday");
+          badgeHtml = `<span class="cal-badge badge-manual">Libur</span>`;
+        }
+
+        if (dateStr === todayStr) classes.push("is-today");
+        if (dateStr === selectedCalendarDate) classes.push("is-selected");
+
+        html += `
+          <button type="button" class="${classes.join(" ")}" data-cal-date="${escapeHtml(dateStr)}" title="${escapeHtml(manualNote ? `${dateStr} — ${manualNote}` : dateStr)}">
+            <span class="cal-day-num">${d}</span>
+            ${badgeHtml}
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function mountCalendarForActiveTab() {
+      const panel = document.getElementById("calendarPanel");
+      const monitorSection = document.getElementById("monitorSection");
+      const adminSlot = document.getElementById("adminCalendarSlot");
+      if (!panel || !monitorSection || !adminSlot) return;
+
+      if (activeTab === "admin" && isAdminAuthenticated) {
+        if (panel.parentElement !== adminSlot) adminSlot.appendChild(panel);
+      } else {
+        if (panel.parentElement !== monitorSection) monitorSection.prepend(panel);
+      }
+      renderHolidayCalendar();
+    }
+
+    // Event Listeners
     document.getElementById("adminLoginBtn").addEventListener("click", handleAdminLogin);
     document.getElementById("adminPasswordInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        handleAdminLogin();
-      }
+      if (e.key === "Enter") { e.preventDefault(); handleAdminLogin(); }
     });
     document.getElementById("adminLogoutBtn").addEventListener("click", handleAdminLogout);
 
@@ -3345,15 +3515,10 @@
     document.getElementById("copyWaBtn").addEventListener("click", copyWhatsAppSummary);
     document.getElementById("openWaBtn").addEventListener("click", openWhatsAppWithText);
 
-    document.getElementById("refreshBtn").addEventListener("click", loadRealtimeData);
+    document.getElementById("refreshBtn").addEventListener("click", () => loadRealtimeData(true));
     document.getElementById("autoRefreshChk").addEventListener("change", (e) => {
-      if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
-      }
-      if (e.target.checked) {
-        autoTimer = setInterval(loadRealtimeData, 30000);
-      }
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      if (e.target.checked) autoTimer = setInterval(() => loadRealtimeData(false), 30000);
     });
 
     const inputSearchEl = document.getElementById("inputSearchName");
@@ -3363,11 +3528,7 @@
       clearSearchIconBtn.classList.toggle("show", inputSearchEl.value.length > 0);
     }
 
-    inputSearchEl.addEventListener("input", () => {
-      updateSearchClearIcon();
-      renderInputForm();
-    });
-
+    inputSearchEl.addEventListener("input", () => { updateSearchClearIcon(); renderInputForm(); });
     clearSearchIconBtn.addEventListener("click", () => {
       inputSearchEl.value = "";
       updateSearchClearIcon();
@@ -3386,32 +3547,17 @@
       setTimeout(() => newNameInput.focus(), 50);
     }
 
-    function closeAddParticipantModal() {
-      addModal.classList.remove("open");
-    }
+    function closeAddParticipantModal() { addModal.classList.remove("open"); }
 
     document.getElementById("openAddParticipantBtn").addEventListener("click", openAddParticipantModal);
     document.getElementById("closeAddParticipantBtn").addEventListener("click", closeAddParticipantModal);
-
-    addModal.addEventListener("click", (e) => {
-      if (e.target === addModal) closeAddParticipantModal();
-    });
-
+    addModal.addEventListener("click", (e) => { if (e.target === addModal) closeAddParticipantModal(); });
     document.getElementById("addParticipantBtn").addEventListener("click", () => {
-      if (addNewParticipantToRightColumn()) {
-        setTimeout(closeAddParticipantModal, 450);
-      }
+      if (addNewParticipantToRightColumn()) setTimeout(closeAddParticipantModal, 450);
     });
-
     newNameInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        if (addNewParticipantToRightColumn()) {
-          setTimeout(closeAddParticipantModal, 450);
-        }
-      } else if (e.key === "Escape") {
-        closeAddParticipantModal();
-      }
+      if (e.key === "Enter") { e.preventDefault(); if (addNewParticipantToRightColumn()) setTimeout(closeAddParticipantModal, 450); }
+      else if (e.key === "Escape") closeAddParticipantModal();
     });
 
     document.getElementById("inputList").addEventListener("click", (e) => {
@@ -3428,11 +3574,13 @@
 
     document.getElementById("allHadirBtn").addEventListener("click", () => {
       (dashboardData.names || []).forEach((nama) => { draftByName[nama] = "√"; });
+      draftDirty = true;
       renderInputForm();
     });
 
     document.getElementById("clearDayBtn").addEventListener("click", () => {
       (dashboardData.names || []).forEach((nama) => { draftByName[nama] = ""; });
+      draftDirty = true;
       renderInputForm();
     });
 
@@ -3461,227 +3609,19 @@
       renderSummaryTable();
     });
 
-    function onViewportModeChange() {
-      if (activeTab === "monitor" && (dashboardData.participants || []).length > 0) {
-        renderCharts();
-      }
-    }
-    if (mobileQuery.addEventListener) {
-      mobileQuery.addEventListener("change", onViewportModeChange);
-    } else if (mobileQuery.addListener) {
-      mobileQuery.addListener(onViewportModeChange);
-    }
-
-    // State kalender (default mengikuti bulan/tahun saat ini)
-    let calViewYear = new Date().getFullYear();
-    let calViewMonth = new Date().getMonth();
-    let selectedCalendarDate = "";
-    
-    function getDayNameId(dateStr) {
-      const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (!m) return "";
-      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-      const names = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jum'at", "Sabtu"];
-      return names[dt.getDay()] || "";
-    }
-    
-    function checkAdminWeekendWarning() {
-      const box = document.getElementById("weekendWarningBox");
-      const dateVal = String(document.getElementById("tanggalInput")?.value || "").trim();
-      if (!box) return;
-    
-      box.className = "weekend-warning";
-      box.textContent = "";
-    
-      const m = dateVal.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (!m) return;
-    
-      const dayOfWeek = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDay();
-      if (dayOfWeek === 6) {
-        box.classList.add("show-sabtu");
-        box.textContent = `Peringatan: Tanggal ${dateVal} adalah hari Sabtu (jadwal halaqoh libur - tanda merah). Pastikan memang ada sesi pengganti sebelum menyimpan.`;
-      } else if (dayOfWeek === 0) {
-        box.classList.add("show-ahad");
-        box.textContent = `Peringatan: Tanggal ${dateVal} adalah hari Ahad (jadwal halaqoh libur - tanda oranye). Pastikan memang ada sesi pengganti sebelum menyimpan.`;
-      }
-    }
-    
-    function syncCalendarToPeriodFilter() {
-      const mVal = document.getElementById("monthFilter").value;
-      const yVal = document.getElementById("yearFilter").value;
-      if (yVal !== "all") calViewYear = Number(yVal);
-      if (mVal !== "all") calViewMonth = Number(mVal) - 1;
-      renderHolidayCalendar();
-    }
-    
-    function openCalendarDateDetail(dateStr) {
-      selectedCalendarDate = dateStr;
-      renderHolidayCalendar();
-    
-      const card = document.getElementById("calDetailCard");
-      const titleEl = document.getElementById("calDetailTitle");
-      const bodyEl = document.getElementById("calDetailBody");
-      if (!card || !titleEl || !bodyEl) return;
-    
-      const targetKey = normalizeDateKey(dateStr);
-      const dayName = getDayNameId(targetKey);
-      const m = String(targetKey || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      const dayOfWeek = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDay() : -1;
-    
-      const sess = (dashboardData.sessions || []).find(
-        (s) => normalizeDateKey(s.tanggal) === targetKey
-      );
-    
-      let suffix = "";
-      if (manualHolidays[targetKey]) suffix = ` — Libur Lainnya (${manualHolidays[targetKey]})`;
-      else if (dayOfWeek === 6) suffix = " — Libur Rutin (Sabtu)";
-      else if (dayOfWeek === 0) suffix = " — Libur Rutin (Ahad)";
-    
-      titleEl.textContent = `${dayName}, ${targetKey}${suffix}`;
-    
-      if (!sess) {
-        bodyEl.innerHTML = `<p style="color:var(--muted);">Tidak ada data absensi pada tanggal ini.</p>`;
-      } else {
-        const names = dashboardData.names || [];
-        const hadir = [];
-        const absen = [];
-        const tanpaInfo = [];
-    
-        names.forEach((n) => {
-          const mark = sess.marks ? sess.marks[n] : "";
-          if (mark === "√") hadir.push(n);
-          else if (mark === "x") absen.push(n);
-          else tanpaInfo.push(n);
-        });
-    
-        bodyEl.innerHTML = `
-          <p><strong>Ringkasan:</strong> Hadir ${hadir.length} (√) • Absen ${absen.length} (x) • Tanpa Info ${tanpaInfo.length} (?)</p>
-          <p><strong>Hadir (√):</strong> ${hadir.length ? escapeHtml(hadir.join(", ")) : "-"}</p>
-          <p><strong>Absen (x):</strong> ${absen.length ? escapeHtml(absen.join(", ")) : "-"}</p>
-          <p><strong>Tanpa Info (?):</strong> ${tanpaInfo.length ? escapeHtml(tanpaInfo.join(", ")) : "-"}</p>
-        `;
-      }
-    
-      const openAdminBtn = document.getElementById("calOpenAdminBtn");
-        if (openAdminBtn) {
-          openAdminBtn.style.display = activeTab === "admin" ? "none" : "";
-        }
-      
-        card.classList.add("open");
-      }
-    
-
-    
-    
-    function renderHolidayCalendar() {
-    const grid = document.getElementById("holidayCalendarGrid");
-    const label = document.getElementById("calMonthLabel");
-    if (!grid || !label) return;
-  
-    const monthKey = String(calViewMonth + 1).padStart(2, "0");
-    label.textContent = `${MONTH_NAMES[monthKey]} ${calViewYear}`;
-  
-    const weekdays = [
-      { text: "Sen", cls: "" },
-      { text: "Sel", cls: "" },
-      { text: "Rab", cls: "" },
-      { text: "Kam", cls: "" },
-      { text: "Jum", cls: "" },
-      { text: "Sab", cls: "wd-sabtu" },
-      { text: "Ahd", cls: "wd-ahad" }
-    ];
-  
-    const sessionMap = {};
-    (dashboardData.sessions || []).forEach((s) => {
-      const key = normalizeDateKey(s.tanggal);
-      if (key) sessionMap[key] = s;
-    });
-  
-    const firstDay = new Date(calViewYear, calViewMonth, 1);
-    const startOffset = (firstDay.getDay() + 6) % 7;
-    const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-    const todayStr = getTodayDateString();
-  
-    let html = weekdays
-      .map((w) => `<div class="cal-weekday ${w.cls}">${w.text}</div>`)
-      .join("");
-  
-    for (let i = 0; i < startOffset; i++) {
-      html += `<div class="cal-cell empty"></div>`;
-    }
-  
-    for (let d = 1; d <= daysInMonth; d++) {
-      const dateStr = `${calViewYear}-${monthKey}-${String(d).padStart(2, "0")}`;
-      const dayOfWeek = new Date(calViewYear, calViewMonth, d).getDay();
-      const sess = sessionMap[dateStr];
-      const manualNote = (typeof manualHolidays !== "undefined" && manualHolidays) ? manualHolidays[dateStr] : "";
-  
-      const classes = ["cal-cell"];
-      let badgeHtml = "";
-  
-      if (dayOfWeek === 6) {
-        classes.push("is-sabtu");
-        badgeHtml = `<span class="cal-badge badge-sabtu">Libur</span>`;
-      } else if (dayOfWeek === 0) {
-        classes.push("is-ahad");
-        badgeHtml = `<span class="cal-badge badge-ahad">Libur</span>`;
-      }
-  
-      if (manualNote) {
-        classes.push("is-manual-holiday");
-        badgeHtml = `<span class="cal-badge badge-manual">Libur</span>`;
-      }
-  
-      if (sess) {
-        classes.push("has-session");
-        badgeHtml = `<span class="cal-badge badge-sesi">${Number(sess.hadir || 0)}√</span>`;
-      }
-  
-      if (dateStr === todayStr) classes.push("is-today");
-      if (dateStr === selectedCalendarDate) classes.push("is-selected");
-  
-      html += `
-        <button type="button" class="${classes.join(" ")}" data-cal-date="${escapeHtml(dateStr)}" title="${escapeHtml(manualNote ? `${dateStr} — ${manualNote}` : dateStr)}">
-          <span class="cal-day-num">${d}</span>
-          ${badgeHtml}
-        </button>
-      `;
-    }
-  
-    grid.innerHTML = html;
-  }
-
-    function mountCalendarForActiveTab() {
-      const panel = document.getElementById("calendarPanel");
-      const monitorSection = document.getElementById("monitorSection");
-      const adminSlot = document.getElementById("adminCalendarSlot");
-      const statsGrid = document.getElementById("statsGrid");
-      if (!panel || !monitorSection || !adminSlot) return;
-    
-      if (activeTab === "admin" && isAdminAuthenticated) {
-        if (panel.parentElement !== adminSlot) adminSlot.appendChild(panel);
-      } else {
-        if (statsGrid && panel.parentElement !== monitorSection) {
-          monitorSection.insertBefore(panel, statsGrid);
-        }
-      }
-      renderHolidayCalendar();
-    }
-    
     document.getElementById("holidayCalendarGrid").addEventListener("click", (e) => {
       if (e.target.closest("[data-del-holiday], .holiday-chip")) return;
-    
       const cell = e.target.closest("[data-cal-date]");
       if (!cell) return;
       openCalendarDateDetail(cell.dataset.calDate);
     });
-    
+
     document.getElementById("calCloseDetailBtn").addEventListener("click", () => {
       selectedCalendarDate = "";
       document.getElementById("calDetailCard").classList.remove("open");
       renderHolidayCalendar();
     });
-    
+
     document.getElementById("calOpenAdminBtn").addEventListener("click", () => {
       if (!selectedCalendarDate) return;
       document.getElementById("tanggalInput").value = selectedCalendarDate;
@@ -3689,27 +3629,19 @@
       syncDraftFromSelectedDate();
       switchTab("admin");
     });
-    
-    document.getElementById("tanggalInput").addEventListener("change", checkAdminWeekendWarning);
-    
+
     document.getElementById("calPrevBtn").addEventListener("click", () => {
       calViewMonth--;
-      if (calViewMonth < 0) {
-        calViewMonth = 11;
-        calViewYear--;
-      }
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
       renderHolidayCalendar();
     });
-    
+
     document.getElementById("calNextBtn").addEventListener("click", () => {
       calViewMonth++;
-      if (calViewMonth > 11) {
-        calViewMonth = 0;
-        calViewYear++;
-      }
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
       renderHolidayCalendar();
     });
-    
+
     document.getElementById("calTodayBtn").addEventListener("click", () => {
       const now = new Date();
       calViewYear = now.getFullYear();
@@ -3718,15 +3650,13 @@
     });
 
     document.getElementById("addManualHolidayBtn").addEventListener("click", addManualHoliday);
-
     document.getElementById("manualHolidayList").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-del-holiday]");
       if (!btn) return;
-    
       e.preventDefault();
       e.stopPropagation();
       e.stopImmediatePropagation();
-    
+
       const key = btn.dataset.delHoliday;
       delete manualHolidays[key];
       saveManualHolidays();
@@ -3735,78 +3665,24 @@
       if (selectedCalendarDate === key) openCalendarDateDetail(key);
     });
 
+    function onViewportModeChange() {
+      if (activeTab === "monitor" && (dashboardData.participants || []).length > 0) renderCharts();
+    }
+    if (mobileQuery.addEventListener) mobileQuery.addEventListener("change", onViewportModeChange);
+    else if (mobileQuery.addListener) mobileQuery.addListener(onViewportModeChange);
+
+    // Boot
     loadManualHolidays();
     renderManualHolidayList();
     initDateInput();
     checkAdminWeekendWarning();
     initAdminAuthState();
-    loadRealtimeData();
+    loadRealtimeData(true);
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
-    }
-
-    
-    function loadManualHolidays() {
-      try {
-        const raw = localStorage.getItem(MANUAL_HOLIDAY_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        manualHolidays = parsed && typeof parsed === "object" ? parsed : {};
-      } catch (_) {
-        manualHolidays = {};
-      }
-    }
-    
-    function saveManualHolidays() {
-      try {
-        localStorage.setItem(MANUAL_HOLIDAY_STORAGE_KEY, JSON.stringify(manualHolidays));
-      } catch (_) {}
-    }
-    
-    function renderManualHolidayList() {
-      const wrap = document.getElementById("manualHolidayList");
-      if (!wrap) return;
-    
-      const keys = Object.keys(manualHolidays).sort();
-      if (keys.length === 0) {
-        wrap.innerHTML = `<span style="color:var(--muted);font-size:0.84rem;">Belum ada tanggal libur manual.</span>`;
-        return;
-      }
-    
-      wrap.innerHTML = keys.map((dateStr) => {
-        const note = manualHolidays[dateStr];
-        const label = note ? `${dateStr} — ${note}` : dateStr;
-        return `
-          <span class="holiday-chip">
-            <span>${escapeHtml(label)}</span>
-            <button type="button" data-del-holiday="${escapeHtml(dateStr)}" aria-label="Hapus libur ${escapeHtml(dateStr)}">&times;</button>
-          </span>
-        `;
-      }).join("");
-    }
-    
-    function addManualHoliday() {
-      const dateEl = document.getElementById("manualHolidayDate");
-      const noteEl = document.getElementById("manualHolidayNote");
-      const statusEl = document.getElementById("manualHolidayStatus");
-    
-      const dateKey = normalizeDateKey(dateEl?.value || "");
-      const note = String(noteEl?.value || "").trim();
-    
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
-        statusEl.textContent = "Pilih tanggal libur yang valid.";
-        return;
-      }
-    
-      manualHolidays[dateKey] = note || "Libur Manual";
-      saveManualHolidays();
-      if (noteEl) noteEl.value = "";
-      statusEl.textContent = `Tanggal ${dateKey} ditandai libur (hijau).`;
-    
-      renderManualHolidayList();
-      renderHolidayCalendar();
-      if (selectedCalendarDate === dateKey) openCalendarDateDetail(dateKey);
     }
   </script>
 </body>
