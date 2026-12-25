@@ -2179,9 +2179,9 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQlCE8KcLWY0I-Vet9wvAwRFHTc6CRC5y0sveF_CQuCAR5RwRsYK9oitjU7lnCftggVg/exec";
-    const ADMIN_PASSWORD = "alwalidayni4";
-    const ADMIN_STORAGE_KEY = "alwalidayni4_admin_unlocked_v1";
-    const MANUAL_HOLIDAY_STORAGE_KEY = "alwalidayni4_manual_holidays_v1";
+    const ADMIN_TOKEN_KEY = "alwalidayni4_admin_token_v2";
+    // Dulu libur manual hanya disimpan di perangkat; isinya dipindahkan ke server lalu dihapus
+    const LEGACY_HOLIDAY_STORAGE_KEY = "alwalidayni4_manual_holidays_v1";
 
     const MONTH_NAMES = {
       "01": "Januari",
@@ -2200,6 +2200,9 @@
 
     let dashboardData = { names: [], sessions: [], participants: [] };
     let manualHolidays = {};
+    let legacyHolidays = {};
+    let serverHolidays = null; // null = belum diterima dari server
+    let adminToken = "";
     let draftByName = {};
     let draftDirty = false;
     let draftVersion = 0;          // naik setiap kali isian diubah pengguna
@@ -2295,6 +2298,23 @@
       }
     }
 
+    // Kirim perubahan data ke server beserta bukti login admin
+    async function postAsAdmin(payload) {
+      const json = await fetchJson(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ ...payload, token: adminToken })
+      }, 60000);
+      if (!json.ok) {
+        if (json.code === "AUTH") {
+          expireAdminSession();
+          throw new Error("Sesi admin sudah berakhir. Login kembali di tab Admin tanpa memuat ulang halaman.");
+        }
+        throw new Error(json.error || "Server menolak permintaan.");
+      }
+      return json;
+    }
+
     function getLatestSessionDate() {
       return (dashboardData.sessions || []).reduce((latest, s) => {
         const key = normalizeDateKey(s.tanggal);
@@ -2310,8 +2330,7 @@
         hadir: 0,
         absen: 0,
         terisi: 0,
-        pct: 0,
-        history: []
+        pct: 0
       });
     }
 
@@ -2336,20 +2355,43 @@
       return m ? m[1] : s;
     }
 
-    function loadManualHolidays() {
+    function loadLegacyHolidays() {
       try {
-        const raw = localStorage.getItem(MANUAL_HOLIDAY_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        manualHolidays = parsed && typeof parsed === "object" ? parsed : {};
+        const parsed = JSON.parse(localStorage.getItem(LEGACY_HOLIDAY_STORAGE_KEY) || "{}");
+        legacyHolidays = parsed && typeof parsed === "object" ? parsed : {};
       } catch (_) {
-        manualHolidays = {};
+        legacyHolidays = {};
       }
+      manualHolidays = { ...legacyHolidays };
     }
 
-    function saveManualHolidays() {
+    function clearLegacyHolidays() {
+      legacyHolidays = {};
+      try { localStorage.removeItem(LEGACY_HOLIDAY_STORAGE_KEY); } catch (_) {}
+    }
+
+    function setHolidays(holidays) {
+      serverHolidays = holidays;
+      manualHolidays = { ...legacyHolidays, ...holidays };
+      renderManualHolidayList();
+      if (selectedCalendarDate) openCalendarDateDetail(selectedCalendarDate);
+      else renderHolidayCalendar();
+    }
+
+    async function migrateLegacyHolidays() {
+      if (!serverHolidays || Object.keys(legacyHolidays).length === 0) return;
+      const items = Object.keys(legacyHolidays)
+        .filter((tanggal) => !serverHolidays[tanggal])
+        .map((tanggal) => ({ tanggal, keterangan: legacyHolidays[tanggal] }));
       try {
-        localStorage.setItem(MANUAL_HOLIDAY_STORAGE_KEY, JSON.stringify(manualHolidays));
-      } catch (_) {}
+        const holidays = items.length > 0
+          ? (await postAsAdmin({ action: "addHolidays", items })).holidays
+          : serverHolidays;
+        clearLegacyHolidays();
+        setHolidays(holidays);
+      } catch (_) {
+        // Tetap tersimpan di perangkat; dicoba lagi saat data dimuat berikutnya
+      }
     }
 
     function renderManualHolidayList() {
@@ -2374,10 +2416,11 @@
       }).join("");
     }
 
-    function addManualHoliday() {
+    async function addManualHoliday() {
       const dateEl = document.getElementById("manualHolidayDate");
       const noteEl = document.getElementById("manualHolidayNote");
       const statusEl = document.getElementById("manualHolidayStatus");
+      const btn = document.getElementById("addManualHolidayBtn");
 
       const dateKey = normalizeDateKey(dateEl?.value || "");
       const note = String(noteEl?.value || "").trim();
@@ -2387,14 +2430,36 @@
         return;
       }
 
-      manualHolidays[dateKey] = note || "Libur Manual";
-      saveManualHolidays();
-      if (noteEl) noteEl.value = "";
-      statusEl.textContent = `Tanggal ${dateKey} ditandai libur (hijau).`;
+      btn.disabled = true;
+      statusEl.textContent = "Menyimpan libur...";
+      try {
+        const json = await postAsAdmin({
+          action: "addHolidays",
+          items: [{ tanggal: dateKey, keterangan: note || "Libur Manual" }]
+        });
+        noteEl.value = "";
+        statusEl.textContent = `Tanggal ${dateKey} ditandai libur (hijau).`;
+        setHolidays(json.holidays);
+      } catch (err) {
+        statusEl.textContent = `Gagal menyimpan libur: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
-      renderManualHolidayList();
-      renderHolidayCalendar();
-      if (selectedCalendarDate === dateKey) openCalendarDateDetail(dateKey);
+    async function deleteManualHoliday(dateKey, btn) {
+      const statusEl = document.getElementById("manualHolidayStatus");
+      btn.disabled = true;
+      statusEl.textContent = "Menghapus libur...";
+      try {
+        const json = await postAsAdmin({ action: "deleteHoliday", tanggal: dateKey });
+        delete legacyHolidays[dateKey];
+        statusEl.textContent = `Libur ${dateKey} dihapus.`;
+        setHolidays(json.holidays);
+      } catch (err) {
+        btn.disabled = false;
+        statusEl.textContent = `Gagal menghapus libur: ${err.message}`;
+      }
     }
 
     function toggleWaSection() {
@@ -2409,10 +2474,25 @@
 
     function initAdminAuthState() {
       try {
-        if (localStorage.getItem(ADMIN_STORAGE_KEY) === "1" || sessionStorage.getItem(ADMIN_STORAGE_KEY) === "1") {
-          isAdminAuthenticated = true;
-        }
+        adminToken = localStorage.getItem(ADMIN_TOKEN_KEY) || sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
       } catch (_) {}
+      isAdminAuthenticated = adminToken !== "";
+      renderAdminAuthView();
+    }
+
+    function clearAdminSession() {
+      isAdminAuthenticated = false;
+      adminToken = "";
+      try {
+        localStorage.removeItem(ADMIN_TOKEN_KEY);
+        sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      } catch (_) {}
+    }
+
+    // Isian absen sengaja dibiarkan agar bisa disimpan setelah login ulang
+    function expireAdminSession() {
+      clearAdminSession();
+      document.getElementById("adminLoginError").textContent = "Sesi admin sudah berakhir. Silakan login kembali.";
       renderAdminAuthView();
     }
 
@@ -2437,38 +2517,50 @@
       mountCalendarForActiveTab();
     }
 
-    function handleAdminLogin() {
+    async function handleAdminLogin() {
       const inputEl = document.getElementById("adminPasswordInput");
       const errEl = document.getElementById("adminLoginError");
+      const btn = document.getElementById("adminLoginBtn");
       const remember = document.getElementById("rememberAdminChk").checked;
-      const val = String(inputEl.value || "");
+      if (btn.disabled) return;
+      if (!inputEl.value) {
+        errEl.textContent = "Masukkan password admin terlebih dahulu.";
+        return;
+      }
 
-      if (val === ADMIN_PASSWORD) {
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
+      errEl.textContent = "";
+      try {
+        const json = await fetchJson(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "login", password: inputEl.value, remember })
+        }, 45000);
+        if (!json.ok || !json.token) throw new Error(json.error || "Login gagal.");
+
+        adminToken = json.token;
         isAdminAuthenticated = true;
-        errEl.textContent = "";
         inputEl.value = "";
+        showError("");
         try {
-          if (remember) {
-            localStorage.setItem(ADMIN_STORAGE_KEY, "1");
-          } else {
-            sessionStorage.setItem(ADMIN_STORAGE_KEY, "1");
-          }
+          (remember ? localStorage : sessionStorage).setItem(ADMIN_TOKEN_KEY, adminToken);
         } catch (_) {}
         renderAdminAuthView();
-      } else {
-        errEl.textContent = "Password admin salah. Silakan coba kembali.";
+        migrateLegacyHolidays();
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk Halaman Admin";
       }
     }
 
     function handleAdminLogout() {
       if (!confirmDiscardDraft(true)) return;
-      isAdminAuthenticated = false;
+      clearAdminSession();
       dropPendingParticipants();
       syncDraftFromSelectedDate();
-      try {
-        localStorage.removeItem(ADMIN_STORAGE_KEY);
-        sessionStorage.removeItem(ADMIN_STORAGE_KEY);
-      } catch (_) {}
       renderAdminAuthView();
     }
 
@@ -2949,15 +3041,7 @@
       showError("");
 
       try {
-        const baseUrl = APPS_SCRIPT_URL.split("?")[0];
-        const json = await fetchJson(baseUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ tanggal, records })
-        }, 60000);
-        if (!json.ok) {
-          throw new Error(json.error || "Gagal menyimpan data absensi.");
-        }
+        const json = await postAsAdmin({ action: "save", tanggal, records });
 
         // Isian yang diubah selagi proses simpan berjalan tetap dianggap belum tersimpan
         if (draftVersion === savedVersion) draftDirty = false;
@@ -2997,8 +3081,7 @@
       showError("");
 
       try {
-        const baseUrl = APPS_SCRIPT_URL.split("?")[0];
-        const json = await fetchJson(`${baseUrl}?mode=json&t=${Date.now()}`, { cache: "no-store" }, 45000);
+        const json = await fetchJson(`${APPS_SCRIPT_URL}?mode=json&t=${Date.now()}`, { cache: "no-store" }, 45000);
         if (loadId !== latestLoadId) return; // sudah ada permintaan yang lebih baru
         if (!json.ok) {
           throw new Error(json.error || "Gagal mengambil data dari Google Sheets.");
@@ -3028,7 +3111,10 @@
         if (keepDraft) renderInputForm();
         else syncDraftFromSelectedDate();
 
-        if (selectedCalendarDate) openCalendarDateDetail(selectedCalendarDate);
+        if (json.holidays) {
+          setHolidays(json.holidays);
+          if (isAdminAuthenticated) migrateLegacyHolidays();
+        } else if (selectedCalendarDate) openCalendarDateDetail(selectedCalendarDate);
         else renderHolidayCalendar();
 
         if (activeTab === "monitor") {
@@ -3632,7 +3718,6 @@
     });
 
     document.getElementById("holidayCalendarGrid").addEventListener("click", (e) => {
-      if (e.target.closest("[data-del-holiday], .holiday-chip")) return;
       const cell = e.target.closest("[data-cal-date]");
       if (!cell) return;
       openCalendarDateDetail(cell.dataset.calDate);
@@ -3678,16 +3763,7 @@
     document.getElementById("manualHolidayList").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-del-holiday]");
       if (!btn) return;
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-
-      const key = btn.dataset.delHoliday;
-      delete manualHolidays[key];
-      saveManualHolidays();
-      renderManualHolidayList();
-      renderHolidayCalendar();
-      if (selectedCalendarDate === key) openCalendarDateDetail(key);
+      deleteManualHoliday(btn.dataset.delHoliday, btn);
     });
 
     function onViewportModeChange() {
@@ -3697,7 +3773,7 @@
     else if (mobileQuery.addListener) mobileQuery.addListener(onViewportModeChange);
 
     // Boot
-    loadManualHolidays();
+    loadLegacyHolidays();
     renderManualHolidayList();
     initDateInput();
     checkAdminWeekendWarning();
