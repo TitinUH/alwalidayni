@@ -2220,6 +2220,8 @@
     };
 
     let dashboardData = { names: [], sessions: [], participants: [] };
+    const MANUAL_HOLIDAY_STORAGE_KEY = "alwalidayni4_manual_holidays_v1";
+    let manualHolidays = {};
     let draftByName = {};
     let hadirChartInstance = null;
     let proporsiChartInstance = null;
@@ -3667,6 +3669,8 @@
     }
     
     document.getElementById("holidayCalendarGrid").addEventListener("click", (e) => {
+      if (e.target.closest("[data-del-holiday], .holiday-chip")) return;
+    
       const cell = e.target.closest("[data-cal-date]");
       if (!cell) return;
       openCalendarDateDetail(cell.dataset.calDate);
@@ -3718,6 +3722,11 @@
     document.getElementById("manualHolidayList").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-del-holiday]");
       if (!btn) return;
+    
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    
       const key = btn.dataset.delHoliday;
       delete manualHolidays[key];
       saveManualHolidays();
@@ -3737,8 +3746,7 @@
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
-    const MANUAL_HOLIDAY_STORAGE_KEY = "alwalidayni4_manual_holidays_v1";
-    let manualHolidays = {}; // { "2026-12-28": "Libur Nasional" }
+
     
     function loadManualHolidays() {
       try {
