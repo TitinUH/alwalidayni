@@ -2391,7 +2391,7 @@
           </div>
           <div class="toolbar-left btn-row">
             <button type="button" class="secondary" id="resetBtn">Reset Filter</button>
-            <button type="button" onclick="window.print()" title="Mencetak Rekap Kehadiran dan Log Harian">Cetak / Simpan PDF</button>
+            <button type="button" onclick="window.print()" title="Mencetak Rekap Kehadiran dan Catatan Kehadiran Harian">Cetak / Simpan PDF</button>
           </div>
         </div>
 
@@ -2404,7 +2404,7 @@
       </div>
 
       <div class="panel">
-        <h2 class="panel-title">Log Harian</h2>
+        <h2 class="panel-title">Catatan Kehadiran Harian</h2>
         <div class="period-banner" id="tablePeriodLabel">Periode: Semua Data</div>
 
         <div class="mobile-daily-cards" id="mobileDailyCards"></div>
@@ -3977,7 +3977,7 @@
 
       return `
         <section class="print-section">
-          <h2>Log Harian — ${escapeHtml(title)}</h2>
+          <h2>Catatan Kehadiran Harian — ${escapeHtml(title)}</h2>
           <p class="print-note">${sessions.length} sesi • √ = hadir, x = absen, - = tanpa info</p>
           <table class="print-table print-log" style="--date-col:${dateColWidth}mm">
             <thead><tr>
@@ -4001,7 +4001,7 @@
 
       const logs = Array.from(byMonth, ([key, list]) => buildPrintLog(key, list)).join("") || `
         <section class="print-section">
-          <h2>Log Harian</h2>
+          <h2>Catatan Kehadiran Harian</h2>
           <p class="print-note">Tidak ada data kehadiran pada bulan/tahun yang dipilih.</p>
         </section>`;
 
@@ -4010,7 +4010,7 @@
         <header class="print-head">
           <h1>Laporan Halaqoh Tahsin Al-Walidayni 4</h1>
           <p>Pengajar: <strong>Titin Sumarni</strong></p>
-          <p>Log Harian ${escapeHtml(getPeriodLabelText())} • Dicetak ${printedAt}</p>
+          <p>Catatan Kehadiran Harian ${escapeHtml(getPeriodLabelText())} • Dicetak ${printedAt}</p>
         </header>
         ${buildPrintSummary()}
         ${logs}`;
