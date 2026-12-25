@@ -13,28 +13,233 @@
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"
     integrity="sha384-QNblkbyxBIEDBeWMlGbRmPym07awAt0w3j/IL6gBfgQ85NJYarUUYonyyUpT8zPS" crossorigin="anonymous"
     onerror="document.documentElement.classList.add('no-chart')"></script>
+  <script>
+    // Pasang tema tersimpan sebelum halaman tampil agar tidak berkedip
+    try { document.documentElement.dataset.theme = localStorage.getItem("alwalidayni4_theme_v1") || "lavender"; } catch (_) {}
+  </script>
   <style>
+    /* Tema Terang (Lavender) = bawaan */
     :root {
+      color-scheme: light;
       --bg: #faf5ff;
+      --glow1: rgba(216, 180, 254, 0.25);
+      --glow2: rgba(245, 208, 254, 0.28);
       --card: #ffffff;
+      --surface: #fdfaff;
+      --field: #ffffff;
       --plum-dark: #4c1d95;
       --plum: #6b21a8;
       --plum-mid: #7e22ce;
       --lavender-soft: #f3e8ff;
       --lavender-border: #e9d5ff;
-      --gold: #c89d3c;
-      --ok-bg: #ede9fe;
-      --ok-text: #5b21b6;
-      --err-bg: #ffe4e6;
-      --err-text: #be123c;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
+      --soft-strong: #e9d5ff;
+      --input-border: #d8b4fe;
+      --focus: #c084fc;
       --text: #2e1065;
       --muted: #6b5b7b;
+      --gold: #c89d3c;
+      --header-grad: linear-gradient(135deg, #4c1d95 0%, #6b21a8 55%, #86198f 100%);
+      --btn-grad: linear-gradient(135deg, #581c87, #7e22ce);
+      --on-header: #f3e8ff;
+      --pulse: 232, 121, 249;
+      --shadow: 76, 29, 149;
+      --overlay: rgba(46, 16, 101, 0.45);
+      --bar-bg: rgba(255, 255, 255, 0.97);
+      --ok-bg: #ede9fe;
+      --ok-text: #5b21b6;
+      --ok-border: #c4b5fd;
+      --hadir-solid: #7e22ce;
+      --err-bg: #ffe4e6;
+      --err-text: #be123c;
+      --err-border: #fda4af;
+      --absen-solid: #e11d48;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --sesi-bg: #f3e8ff;
+      --sesi-text: #4c1d95;
+      --sesi-border: #c084fc;
+      --sesi-badge: #4c1d95;
+      --sab-bg: #fef2f2;
+      --sab-text: #991b1b;
+      --sab-border: #fca5a5;
+      --ahd-bg: #fff7ed;
+      --ahd-text: #9a3412;
+      --ahd-border: #fdba74;
+      --lib-bg: #e9fbef;
+      --lib-text: #166534;
+      --lib-border: #4ade80;
+      --chart-hadir: #7e22ce;
+      --chart-absen: #fb7185;
+      --faint: #a89bb8;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    /* Tema Dark (Malam Melati) */
+    :root[data-theme="melati"] {
+      color-scheme: dark;
+      --bg: #1a1026;
+      --glow1: rgba(147, 88, 214, 0.22);
+      --glow2: rgba(214, 88, 170, 0.14);
+      --card: #261838;
+      --surface: #2e1e43;
+      --field: #33224a;
+      --plum-dark: #ead6ff;
+      --plum: #d3a8ff;
+      --plum-mid: #a566e8;
+      --lavender-soft: #3a2655;
+      --lavender-border: #4b346a;
+      --soft-strong: #4b346a;
+      --input-border: #6b4c94;
+      --focus: #c084fc;
+      --text: #f3e9ff;
+      --muted: #b9a6cf;
+      --gold: #e5c06a;
+      --header-grad: linear-gradient(135deg, #2a1145 0%, #4c1d7a 55%, #7a2a74 100%);
+      --btn-grad: linear-gradient(135deg, #6d28b8, #8f3fd6);
+      --on-header: #f3e8ff;
+      --pulse: 232, 121, 249;
+      --shadow: 8, 2, 20;
+      --overlay: rgba(8, 2, 20, 0.68);
+      --bar-bg: rgba(38, 24, 56, 0.97);
+      --ok-bg: #3b2a63;
+      --ok-text: #d6c8ff;
+      --ok-border: #6c55a8;
+      --hadir-solid: #8b46d8;
+      --err-bg: #4a1c2e;
+      --err-text: #ffb3c3;
+      --err-border: #8c3a54;
+      --absen-solid: #d42a56;
+      --warn-bg: #46341a;
+      --warn-text: #fcd68a;
+      --sesi-bg: #3f2a66;
+      --sesi-text: #e6d6ff;
+      --sesi-border: #8a62c9;
+      --sesi-badge: #7c3ecb;
+      --sab-bg: #47202a;
+      --sab-text: #ffb4b4;
+      --sab-border: #8f3f4a;
+      --ahd-bg: #46291a;
+      --ahd-text: #ffc699;
+      --ahd-border: #8f5a33;
+      --lib-bg: #1d3d2c;
+      --lib-text: #a7ecc0;
+      --lib-border: #3c7d58;
+      --chart-hadir: #b47cf5;
+      --chart-absen: #fb7a93;
+      --faint: #8a76a3;
+    }
+
+    /* Tema Mawar */
+    :root[data-theme="mawar"] {
+      color-scheme: light;
+      --bg: #fff5f7;
+      --glow1: rgba(255, 183, 205, 0.32);
+      --glow2: rgba(255, 214, 201, 0.35);
+      --card: #ffffff;
+      --surface: #fffafb;
+      --field: #ffffff;
+      --plum-dark: #8a1c4a;
+      --plum: #b3265c;
+      --plum-mid: #db3f7a;
+      --lavender-soft: #ffe4ec;
+      --lavender-border: #fbcfdd;
+      --soft-strong: #fbcfdd;
+      --input-border: #f3a9c2;
+      --focus: #e56a98;
+      --text: #4a1029;
+      --muted: #80506a;
+      --gold: #c98a4b;
+      --header-grad: linear-gradient(135deg, #8a1c4a 0%, #b3265c 55%, #c73f74 100%);
+      --btn-grad: linear-gradient(135deg, #a8235a, #c93870);
+      --on-header: #ffe9f0;
+      --pulse: 255, 170, 200;
+      --shadow: 138, 28, 74;
+      --overlay: rgba(74, 16, 41, 0.45);
+      --bar-bg: rgba(255, 255, 255, 0.97);
+      --ok-bg: #f3e3f7;
+      --ok-text: #7a2382;
+      --ok-border: #d9a6e0;
+      --hadir-solid: #8e2f97;
+      --err-bg: #ffe6e2;
+      --err-text: #b3261e;
+      --err-border: #f7aba4;
+      --absen-solid: #d4372c;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --sesi-bg: #f6e4f7;
+      --sesi-text: #7a2382;
+      --sesi-border: #d08ad6;
+      --sesi-badge: #7a2382;
+      --sab-bg: #fef2f2;
+      --sab-text: #991b1b;
+      --sab-border: #fca5a5;
+      --ahd-bg: #fff7ed;
+      --ahd-text: #9a3412;
+      --ahd-border: #fdba74;
+      --lib-bg: #e9fbef;
+      --lib-text: #166534;
+      --lib-border: #4ade80;
+      --chart-hadir: #a23fa6;
+      --chart-absen: #f0776c;
+      --faint: #b897a5;
+    }
+
+    /* Tema Sakura */
+    :root[data-theme="sakura"] {
+      color-scheme: light;
+      --bg: #f6faf4;
+      --glow1: rgba(255, 194, 216, 0.34);
+      --glow2: rgba(190, 226, 200, 0.42);
+      --card: #ffffff;
+      --surface: #fafdf9;
+      --field: #ffffff;
+      --plum-dark: #2f5a43;
+      --plum: #34684c;
+      --plum-mid: #5a9a76;
+      --lavender-soft: #e6f2e8;
+      --lavender-border: #cfe5d4;
+      --soft-strong: #cfe5d4;
+      --input-border: #a8cdb2;
+      --focus: #6fb389;
+      --text: #1f3328;
+      --muted: #566b5e;
+      --gold: #c9a24b;
+      --header-grad: linear-gradient(135deg, #2f5a43 0%, #45785c 50%, #a94f77 100%);
+      --btn-grad: linear-gradient(135deg, #2c6345, #3f7a5a);
+      --on-header: #f1faf3;
+      --pulse: 255, 180, 208;
+      --shadow: 47, 90, 67;
+      --overlay: rgba(31, 51, 40, 0.45);
+      --bar-bg: rgba(255, 255, 255, 0.97);
+      --ok-bg: #dff3e4;
+      --ok-text: #1f6b41;
+      --ok-border: #9ed3ae;
+      --hadir-solid: #2f7d50;
+      --err-bg: #ffe3ec;
+      --err-text: #b3205a;
+      --err-border: #f5a8c3;
+      --absen-solid: #d02c6c;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --sesi-bg: #efe6fb;
+      --sesi-text: #5b2f86;
+      --sesi-border: #b794e0;
+      --sesi-badge: #6b3a9b;
+      --sab-bg: #fef2f2;
+      --sab-text: #991b1b;
+      --sab-border: #fca5a5;
+      --ahd-bg: #fff7ed;
+      --ahd-text: #9a3412;
+      --ahd-border: #fdba74;
+      --lib-bg: #e9fbef;
+      --lib-text: #166534;
+      --lib-border: #4ade80;
+      --chart-hadir: #4f9a70;
+      --chart-absen: #f08bb0;
+      --faint: #94a89b;
     }
 
     *, *::before, *::after {
@@ -53,12 +258,47 @@
       max-width: 100%;
       overflow-x: hidden;
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
-      background-color: var(--bg);
-      background-image: radial-gradient(circle at 12% 8%, rgba(216, 180, 254, 0.25) 0, transparent 36%),
-                        radial-gradient(circle at 88% 18%, rgba(245, 208, 254, 0.28) 0, transparent 38%);
       color: var(--text);
       line-height: 1.5;
       font-size: 15px;
+    }
+
+    html {
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 12% 8%, var(--glow1) 0, transparent 36%),
+                        radial-gradient(circle at 88% 18%, var(--glow2) 0, transparent 38%);
+    }
+
+    /* Ornamen bunga. Gambarnya (--spray, --bloom, dst.) dibuat applyTheme() sesuai tema */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width: min(38vw, 300px);
+      aspect-ratio: 1;
+      background: var(--spray) center / contain no-repeat;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    body::before { right: -30px; top: 16%; }
+    body::after { left: -30px; bottom: -20px; transform: rotate(180deg); }
+
+    .bloom {
+      display: inline-block;
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      background: var(--bloom) center / contain no-repeat;
+    }
+
+    .panel-title::before {
+      content: "";
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      background: var(--bloom) center / contain no-repeat;
     }
 
     img, svg, canvas {
@@ -79,33 +319,38 @@
     .header-card {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(135deg, #4c1d95 0%, #6b21a8 55%, #86198f 100%);
+      background: var(--header-grad);
       color: #fff;
       padding: 20px 24px;
       border-radius: 18px;
       border: 1px solid rgba(250, 232, 255, 0.35);
-      box-shadow: 0 10px 28px rgba(76, 29, 149, 0.18);
+      box-shadow: 0 10px 28px rgba(var(--shadow), 0.18);
       margin-bottom: 14px;
     }
 
-    .floral-corner {
+    .floral-corner,
+    .floral-left {
       position: absolute;
-      right: -12px;
-      top: -12px;
-      width: 150px;
-      height: 150px;
-      opacity: 0.32;
+      background: var(--spray) center / contain no-repeat;
       pointer-events: none;
     }
 
-    .floral-left {
-      position: absolute;
-      left: -18px;
-      bottom: -24px;
+    .floral-corner {
+      right: -14px;
+      bottom: -16px;
       width: 125px;
       height: 125px;
-      opacity: 0.22;
-      pointer-events: none;
+      opacity: 0.7;
+      transform: scaleY(-1);
+    }
+
+    .floral-left {
+      left: -26px;
+      bottom: -30px;
+      width: 140px;
+      height: 140px;
+      opacity: 0.32;
+      transform: rotate(180deg);
     }
 
     .header-top {
@@ -145,7 +390,7 @@
 
     .header-sub {
       margin: 0;
-      color: #f3e8ff;
+      color: var(--on-header);
       font-size: 0.9rem;
       min-width: 0;
       overflow-wrap: anywhere;
@@ -158,8 +403,8 @@
       flex-shrink: 0;
       font-size: 0.78rem;
       font-weight: 700;
-      color: #fae8ff;
-      background: rgba(255, 255, 255, 0.14);
+      color: var(--on-header);
+      background: rgba(0, 0, 0, 0.2);
       border: 1px solid rgba(255, 255, 255, 0.28);
       padding: 3px 9px;
       border-radius: 999px;
@@ -169,8 +414,8 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #e879f9;
-      box-shadow: 0 0 0 0 rgba(232, 121, 249, 0.75);
+      background: rgb(var(--pulse));
+      box-shadow: 0 0 0 0 rgba(var(--pulse), 0.75);
       animation: softPulse 2.2s infinite;
     }
 
@@ -182,15 +427,15 @@
     @keyframes softPulse {
       0% {
         transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(232, 121, 249, 0.75);
+        box-shadow: 0 0 0 0 rgba(var(--pulse), 0.75);
       }
       70% {
         transform: scale(1.05);
-        box-shadow: 0 0 0 6px rgba(232, 121, 249, 0);
+        box-shadow: 0 0 0 6px rgba(var(--pulse), 0);
       }
       100% {
         transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(232, 121, 249, 0);
+        box-shadow: 0 0 0 0 rgba(var(--pulse), 0);
       }
     }
 
@@ -215,8 +460,8 @@
       font-size: 0.76rem;
       font-weight: 800;
       letter-spacing: 0.4px;
-      background: #ffffff;
-      color: #4c1d95;
+      background: var(--card);
+      color: var(--plum-dark);
       flex-shrink: 0;
     }
 
@@ -228,7 +473,7 @@
       min-width: 0;
       font-size: 0.76rem;
       line-height: 1.3;
-      color: #f3e8ff;
+      color: var(--on-header);
       text-align: right;
     }
 
@@ -254,6 +499,65 @@
       overflow-wrap: anywhere;
     }
 
+    .theme-picker {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 440px;
+      margin: 12px 0 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .theme-option { cursor: pointer; }
+
+    .theme-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .theme-option span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 4px 6px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .theme-option i {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      background: center / contain no-repeat;
+    }
+
+    .theme-option input:checked + span {
+      border-color: #fde68a;
+      box-shadow: 0 0 0 2px rgba(253, 230, 138, 0.35);
+    }
+
+    .theme-option input:focus-visible + span {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
     .tab-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -269,15 +573,15 @@
       background: var(--card);
       color: var(--plum-dark);
       border: 1px solid var(--lavender-border);
-      box-shadow: 0 3px 10px rgba(107, 33, 168, 0.05);
+      box-shadow: 0 3px 10px rgba(var(--shadow), 0.05);
       text-align: center;
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, #4c1d95, #7e22ce);
+      background: var(--btn-grad);
       color: #fff;
-      border-color: #6b21a8;
-      box-shadow: 0 6px 16px rgba(76, 29, 149, 0.2);
+      border-color: var(--plum);
+      box-shadow: 0 6px 16px rgba(var(--shadow), 0.2);
     }
 
     .tab-section {
@@ -315,12 +619,12 @@
     }
 
     .stat-card {
-      background: var(--card);
+      background: var(--bloom-soft) right -16px bottom -16px / 78px no-repeat var(--card);
       border: 1px solid var(--lavender-border);
       border-top: 3px solid var(--plum-mid);
       border-radius: 14px;
       padding: 16px;
-      box-shadow: 0 4px 14px rgba(107, 33, 168, 0.06);
+      box-shadow: 0 4px 14px rgba(var(--shadow), 0.06);
       min-width: 0;
     }
 
@@ -376,11 +680,11 @@
     }
 
     .panel {
-      background: var(--card);
+      background: var(--spray-soft) right -10px top -10px / 130px no-repeat var(--card);
       border: 1px solid var(--lavender-border);
       border-radius: 16px;
       padding: 18px 20px;
-      box-shadow: 0 4px 14px rgba(107, 33, 168, 0.06);
+      box-shadow: 0 4px 14px rgba(var(--shadow), 0.06);
       margin-bottom: 18px;
       min-width: 0;
     }
@@ -421,15 +725,15 @@
     }
 
     .counter-chip.hadir-chip {
-      background: #ede9fe;
-      color: #5b21b6;
-      border-color: #c4b5fd;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
     }
 
     .counter-chip.absen-chip {
-      background: #ffe4e6;
-      color: #be123c;
-      border-color: #fda4af;
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
     }
 
     .mobile-2x2-grid {
@@ -487,7 +791,7 @@
       position: fixed;
       inset: 0;
       z-index: 120;
-      background: rgba(46, 16, 101, 0.45);
+      background: var(--overlay);
       backdrop-filter: blur(3px);
       display: none;
       align-items: center;
@@ -502,11 +806,11 @@
     .modal-card {
       width: 100%;
       max-width: 400px;
-      background: var(--card);
+      background: var(--spray-soft) right -8px top -8px / 72px no-repeat var(--card);
       border: 1px solid var(--lavender-border);
       border-radius: 16px;
       padding: 18px;
-      box-shadow: 0 14px 36px rgba(76, 29, 149, 0.22);
+      box-shadow: 0 14px 36px rgba(var(--shadow), 0.22);
     }
 
     .modal-card h3 {
@@ -561,28 +865,28 @@
     input[type="text"], input[type="password"], input[type="date"], select, button, textarea {
       padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid #d8b4fe;
+      border: 1px solid var(--input-border);
       font-size: 15px;
-      background: #fff;
+      background: var(--field);
       color: var(--text);
       font-family: inherit;
       max-width: 100%;
     }
 
     input:focus, select:focus, textarea:focus {
-      outline: 2px solid #c084fc;
+      outline: 2px solid var(--focus);
       border-color: var(--plum-mid);
     }
 
     button:focus-visible {
-      outline: 2px solid #c084fc;
+      outline: 2px solid var(--focus);
       outline-offset: 2px;
     }
 
     textarea.wa-preview {
       width: 100%;
       min-height: 210px;
-      background: #fdfaff;
+      background: var(--surface);
       border: 1px solid var(--lavender-border);
       border-radius: 12px;
       padding: 12px 14px;
@@ -612,9 +916,9 @@
       border-radius: 10px;
       font-size: 0.86rem;
       font-weight: 700;
-      background: linear-gradient(135deg, #581c87, #7e22ce);
+      background: var(--btn-grad);
       color: #fff;
-      border: 1px solid #d8b4fe;
+      border: 1px solid var(--input-border);
     }
 
     .wa-toggle-btn {
@@ -654,7 +958,7 @@
     button {
       cursor: pointer;
       font-weight: 600;
-      background: linear-gradient(135deg, #6b21a8, #7e22ce);
+      background: var(--btn-grad);
       color: #fff;
       border: none;
       transition: transform 0.1s ease, opacity 0.15s ease;
@@ -672,39 +976,39 @@
     }
 
     button.wa-btn {
-      background: linear-gradient(135deg, #581c87, #7e22ce);
+      background: var(--btn-grad);
       color: #fff;
-      border: 1px solid #d8b4fe;
+      border: 1px solid var(--input-border);
     }
 
     button.btn-hadir {
-      background: #f3e8ff;
-      color: #581c87;
-      border: 1px solid #d8b4fe;
+      background: var(--lavender-soft);
+      color: var(--plum-dark);
+      border: 1px solid var(--input-border);
       padding: 7px 10px;
       font-size: 0.85rem;
       min-height: 36px;
     }
 
     button.btn-hadir.active {
-      background: #7e22ce;
+      background: var(--hadir-solid);
       color: #fff;
-      border-color: #7e22ce;
+      border-color: var(--hadir-solid);
     }
 
     button.btn-absen {
-      background: #ffe4e6;
-      color: #be123c;
-      border: 1px solid #fda4af;
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid var(--err-border);
       padding: 7px 10px;
       font-size: 0.85rem;
       min-height: 36px;
     }
 
     button.btn-absen.active {
-      background: #e11d48;
+      background: var(--absen-solid);
       color: #fff;
-      border-color: #e11d48;
+      border-color: var(--absen-solid);
     }
 
     .btn-auto {
@@ -727,7 +1031,7 @@
       padding: 11px 12px;
       border: 1px solid var(--lavender-border);
       border-radius: 12px;
-      background: #fdfaff;
+      background: var(--surface);
       font-size: 0.95rem;
       min-width: 0;
     }
@@ -754,7 +1058,7 @@
     .login-box {
       max-width: 440px;
       margin: 12px auto;
-      background: #fdfaff;
+      background: var(--spray-soft) right -10px top -10px / 120px no-repeat var(--surface);
       border: 1px solid var(--lavender-border);
       border-radius: 14px;
       padding: 18px;
@@ -807,7 +1111,7 @@
 
     .daily-card {
       border: 1px solid var(--lavender-border);
-      background: #fdfaff;
+      background: var(--surface);
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 10px;
@@ -884,13 +1188,13 @@
 
     th, td {
       padding: 8px 9px;
-      border-bottom: 1px solid #f3e8ff;
+      border-bottom: 1px solid var(--lavender-soft);
       text-align: center;
       white-space: nowrap;
     }
 
     th {
-      background: #f3e8ff;
+      background: var(--lavender-soft);
       color: var(--plum-dark);
       font-weight: 700;
       position: sticky;
@@ -904,7 +1208,7 @@
     }
 
     th.sortable:hover {
-      background: #e9d5ff;
+      background: var(--soft-strong);
     }
 
     .sort-arrow {
@@ -917,18 +1221,18 @@
       text-align: left;
       position: sticky;
       left: 0;
-      background: #fff;
+      background: var(--card);
       z-index: 1;
       font-weight: 600;
     }
 
     th.sticky-col {
-      background: #e9d5ff;
+      background: var(--soft-strong);
       z-index: 3;
     }
 
-    tr:hover td { background: #faf5ff; }
-    tr:hover td.sticky-col { background: #f3e8ff; }
+    tr:hover td { background: var(--bg); }
+    tr:hover td.sticky-col { background: var(--lavender-soft); }
 
     .mark-hadir {
       display: inline-block;
@@ -962,7 +1266,7 @@
     .error-box {
       background: var(--err-bg);
       color: var(--err-text);
-      border: 1px solid #fda4af;
+      border: 1px solid var(--err-border);
       padding: 12px 15px;
       border-radius: 10px;
       margin-bottom: 14px;
@@ -1006,9 +1310,9 @@
     }
 
     .date-chip-btn.active {
-      background: linear-gradient(135deg, #4c1d95, #7e22ce);
+      background: var(--btn-grad);
       color: #fff;
-      border-color: #6b21a8;
+      border-color: var(--plum);
     }
 
     .input-list-frame {
@@ -1018,7 +1322,7 @@
       padding: 6px;
       border: 1px solid var(--lavender-border);
       border-radius: 12px;
-      background: #faf5ff;
+      background: var(--bg);
       -webkit-overflow-scrolling: touch;
     }
 
@@ -1098,13 +1402,13 @@
     }
 
     .cal-weekday.wd-sabtu {
-      background: #fee2e2;
-      color: #b91c1c;
+      background: var(--sab-bg);
+      color: var(--sab-text);
     }
 
     .cal-weekday.wd-ahad {
-      background: #ffedd5;
-      color: #c2410c;
+      background: var(--ahd-bg);
+      color: var(--ahd-text);
     }
 
     .cal-cell.empty {
@@ -1120,7 +1424,7 @@
       gap: 4px;
       border-radius: 10px;
       border: 1px solid var(--lavender-border);
-      background: #ffffff;
+      background: var(--card);
       color: var(--text);
       display: flex;
       flex-direction: column;
@@ -1134,27 +1438,27 @@
 
     button.cal-cell:hover {
       transform: translateY(-1px);
-      box-shadow: 0 4px 10px rgba(76, 29, 149, 0.14);
+      box-shadow: 0 4px 10px rgba(var(--shadow), 0.14);
     }
 
     button.cal-cell.has-session {
-      background: #f3e8ff;
-      border-color: #c084fc;
-      color: #4c1d95;
+      background: var(--sesi-bg);
+      border-color: var(--sesi-border);
+      color: var(--sesi-text);
     }
 
     button.cal-cell.is-sabtu,
     button.cal-cell.has-session.is-sabtu {
-      background: #fef2f2;
-      border-color: #fca5a5;
-      color: #991b1b;
+      background: var(--sab-bg);
+      border-color: var(--sab-border);
+      color: var(--sab-text);
     }
 
     button.cal-cell.is-ahad,
     button.cal-cell.has-session.is-ahad {
-      background: #fff7ed;
-      border-color: #fdba74;
-      color: #9a3412;
+      background: var(--ahd-bg);
+      border-color: var(--ahd-border);
+      color: var(--ahd-text);
     }
 
     button.cal-cell.is-today {
@@ -1164,7 +1468,7 @@
 
     button.cal-cell.is-selected {
       outline: 2.5px solid var(--plum-dark);
-      box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.22);
+      box-shadow: 0 0 0 3px rgba(var(--shadow), 0.22);
     }
 
     button.cal-cell .cal-day-num {
@@ -1190,9 +1494,9 @@
     }
 
     button.cal-cell .cal-badge.badge-sesi {
-      background: #4c1d95;
+      background: var(--sesi-badge);
       color: #ffffff;
-      border: 1px solid #c4b5fd;
+      border: 1px solid var(--sesi-border);
     }
 
     button.cal-cell .cal-badge.badge-sabtu {
@@ -1201,7 +1505,7 @@
     }
 
     button.cal-cell .cal-badge.badge-ahad {
-      background: #ea580c;
+      background: #c2410c;
       color: #ffffff;
     }
 
@@ -1210,7 +1514,7 @@
       padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid var(--lavender-border);
-      background: #fdfaff;
+      background: var(--surface);
       display: none;
     }
 
@@ -1265,16 +1569,16 @@
 
     .weekend-warning.show-sabtu {
       display: block;
-      background: #fef2f2;
-      color: #991b1b;
-      border-color: #fca5a5;
+      background: var(--sab-bg);
+      color: var(--sab-text);
+      border-color: var(--sab-border);
     }
 
     .weekend-warning.show-ahad {
       display: block;
-      background: #fff7ed;
-      color: #9a3412;
-      border-color: #fdba74;
+      background: var(--ahd-bg);
+      color: var(--ahd-text);
+      border-color: var(--ahd-border);
     }
 
     .hadir-chart-scroll-frame {
@@ -1284,7 +1588,7 @@
       overflow-x: hidden;
       border: 1px solid var(--lavender-border);
       border-radius: 12px;
-      background: #fdfaff;
+      background: var(--surface);
       -webkit-overflow-scrolling: touch;
     }
 
@@ -1328,9 +1632,9 @@
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 700;
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
+      background: var(--lib-bg);
+      color: var(--lib-text);
+      border: 1px solid var(--lib-border);
     }
 
     .holiday-chip button {
@@ -1339,25 +1643,25 @@
       padding: 0 5px;
       border-radius: 999px;
       font-size: 0.75rem;
-      background: #166534;
+      background: #15803d;
       color: #fff;
     }
 
     .cal-legend-item.legend-manual {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
+      background: var(--lib-bg);
+      color: var(--lib-text);
+      border: 1px solid var(--lib-border);
     }
 
     button.cal-cell.is-manual-holiday,
     button.cal-cell.has-session.is-manual-holiday {
-      background: #f0fdf4;
-      border-color: #4ade80;
-      color: #166534;
+      background: var(--lib-bg);
+      border-color: var(--lib-border);
+      color: var(--lib-text);
     }
 
     button.cal-cell .cal-badge.badge-manual {
-      background: #16a34a;
+      background: #15803d;
       color: #ffffff;
     }
 
@@ -1413,11 +1717,16 @@
         font-size: 0.82rem;
       }
 
-      .floral-corner,
+      .floral-corner {
+        width: 130px;
+        height: 130px;
+        opacity: 0.45;
+      }
+
       .floral-left {
-        width: 80px;
-        height: 80px;
-        opacity: 0.2;
+        width: 90px;
+        height: 90px;
+        opacity: 0.25;
       }
 
       .tab-btn {
@@ -1616,9 +1925,9 @@
         right: 0;
         bottom: 0;
         z-index: 50;
-        background: rgba(255, 255, 255, 0.97);
+        background: var(--bar-bg);
         border-top: 1px solid var(--lavender-border);
-        box-shadow: 0 -6px 20px rgba(76, 29, 149, 0.15);
+        box-shadow: 0 -6px 20px rgba(var(--shadow), 0.15);
         padding: 10px 12px;
         padding-bottom: calc(10px + var(--safe-bottom));
         padding-left: max(12px, var(--safe-left));
@@ -1790,6 +2099,14 @@
       }
     }
 
+    @media (max-width: 420px) {
+      .theme-option span {
+        flex-direction: column;
+        gap: 2px;
+        font-size: 0.72rem;
+      }
+    }
+
     @media (max-width: 360px) {
       .stats-grid {
         grid-template-columns: 1fr;
@@ -1817,8 +2134,9 @@
     }
 
     @media print {
-      body { background: #fff; }
-      .toolbar, .live-bar, .tab-bar, .sticky-save-bar, #adminSection, #waPanel, .modal-backdrop, button:not(.cal-cell), .floral-divider { display: none !important; }
+      html { background: #fff; }
+      body::before, body::after { display: none; }
+      .toolbar, .live-bar, .theme-picker, .tab-bar, .sticky-save-bar, #adminSection, #waPanel, .modal-backdrop, button:not(.cal-cell), .floral-divider { display: none !important; }
       .panel, .stat-card, .header-card { box-shadow: none; break-inside: avoid; }
       .desktop-matrix-wrap { display: block !important; }
       .mobile-daily-cards { display: none !important; }
@@ -1835,36 +2153,12 @@
 <body>
   <div class="container">
     <div class="header-card">
-      <svg class="floral-corner" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M145 15 C110 30, 95 55, 85 90" stroke="#f5d0fe" stroke-width="2.5" stroke-linecap="round"/>
-        <ellipse cx="118" cy="36" rx="14" ry="7" transform="rotate(-25 118 36)" fill="#e879f9"/>
-        <ellipse cx="102" cy="58" rx="14" ry="7" transform="rotate(-40 102 58)" fill="#f0abfc"/>
-        <circle cx="136" cy="24" r="14" fill="#fae8ff"/>
-        <circle cx="150" cy="38" r="14" fill="#f5d0fe"/>
-        <circle cx="136" cy="52" r="14" fill="#e9d5ff"/>
-        <circle cx="122" cy="38" r="14" fill="#f3e8ff"/>
-        <circle cx="136" cy="38" r="7" fill="#fde047"/>
-      </svg>
-
-      <svg class="floral-left" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="42" cy="96" r="15" fill="#f3e8ff"/>
-        <circle cx="60" cy="110" r="15" fill="#e9d5ff"/>
-        <circle cx="42" cy="124" r="15" fill="#f5d0fe"/>
-        <circle cx="24" cy="110" r="15" fill="#fae8ff"/>
-        <circle cx="42" cy="110" r="7" fill="#fde047"/>
-        <path d="M58 92 C78 74, 98 66, 122 64" stroke="#f5d0fe" stroke-width="2" stroke-linecap="round"/>
-      </svg>
+      <span class="floral-corner" aria-hidden="true"></span>
+      <span class="floral-left" aria-hidden="true"></span>
 
       <div class="header-top">
         <div class="title-row">
-          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <circle cx="16" cy="8" r="5" fill="#f5d0fe"/>
-            <circle cx="23.5" cy="13.5" r="5" fill="#e9d5ff"/>
-            <circle cx="20.5" cy="22.5" r="5" fill="#fae8ff"/>
-            <circle cx="11.5" cy="22.5" r="5" fill="#f3e8ff"/>
-            <circle cx="8.5" cy="13.5" r="5" fill="#e879f9"/>
-            <circle cx="16" cy="16" r="4.2" fill="#fde047"/>
-          </svg>
+          <span class="bloom" aria-hidden="true"></span>
           <h1>HALAQOH TAHSIN AL-WALIDAYNI 4</h1>
         </div>
 
@@ -1887,6 +2181,10 @@
           <span id="lastSyncText">Terakhir diperbarui: -</span>
         </div>
       </div>
+
+      <fieldset class="theme-picker" id="themePicker">
+        <legend class="visually-hidden">Pilih tema tampilan</legend>
+      </fieldset>
     </div>
 
     <div class="tab-bar" role="tablist">
@@ -1914,9 +2212,9 @@
         </div>
 
         <div class="cal-legend">
-          <span class="cal-legend-item" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">Sabtu: Libur (Merah)</span>
-          <span class="cal-legend-item" style="background:#ffedd5;color:#c2410c;border:1px solid #fdba74;">Ahad: Libur (Oranye)</span>
-          <span class="cal-legend-item" style="background:#f3e8ff;color:#5b21b6;border:1px solid #c084fc;">Ada Sesi Tercatat</span>
+          <span class="cal-legend-item" style="background:var(--sab-bg);color:var(--sab-text);border:1px solid var(--sab-border);">Sabtu: Libur (Merah)</span>
+          <span class="cal-legend-item" style="background:var(--ahd-bg);color:var(--ahd-text);border:1px solid var(--ahd-border);">Ahad: Libur (Oranye)</span>
+          <span class="cal-legend-item" style="background:var(--sesi-bg);color:var(--sesi-text);border:1px solid var(--sesi-border);">Ada Sesi Tercatat</span>
           <span class="cal-legend-item legend-manual">Libur Lainnya (Hijau)</span>
         </div>
 
@@ -2152,14 +2450,9 @@
     </div>
 
     <div class="floral-divider">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="12" cy="6" r="3.5" fill="#c084fc"/>
-        <circle cx="17.7" cy="10.1" r="3.5" fill="#d8b4fe"/>
-        <circle cx="15.5" cy="16.9" r="3.5" fill="#e9d5ff"/>
-        <circle cx="8.5" cy="16.9" r="3.5" fill="#d8b4fe"/>
-        <circle cx="6.3" cy="10.1" r="3.5" fill="#c084fc"/>
-        <circle cx="12" cy="12" r="2.8" fill="#eab308"/>
-      </svg>
+      <span class="bloom" aria-hidden="true"></span>
+      <span class="bloom" style="width:34px;height:34px;" aria-hidden="true"></span>
+      <span class="bloom" aria-hidden="true"></span>
     </div>
   </div>
 
@@ -2227,6 +2520,143 @@
     let selectedCalendarDate = "";
 
     const mobileQuery = window.matchMedia("(max-width: 768px)");
+
+    // ===== Tema bunga =====
+    // Warna antarmuka tiap tema ada di CSS (:root[data-theme]); di sini nama, warna, dan bentuk bunganya
+    const THEME_STORAGE_KEY = "alwalidayni4_theme_v1";
+    const THEMES = {
+      lavender: {
+        label: "Terang", bar: "#4c1d95", swatch: "#faf5ff", ink: "#4c1d95",
+        petals: ["#ecc4ff", "#d9a3fa", "#b974ea"], core: "#fcd34d", leaf: "#a99ae0", draw: drawLavender
+      },
+      melati: {
+        label: "Dark", bar: "#2a1145", swatch: "#1a1026", ink: "#ead6ff",
+        petals: ["#fffafd", "#e4d2fb", "#b79adf"], core: "#f7c948", leaf: "#7fae94", draw: drawMelati
+      },
+      mawar: {
+        label: "Mawar", bar: "#8a1c4a", swatch: "#fff0f4", ink: "#8a1c4a",
+        petals: ["#ffb3c9", "#f98aae", "#e25b88"], core: "#c93870", leaf: "#8dbf95", draw: drawMawar
+      },
+      sakura: {
+        label: "Sakura", bar: "#2f5a43", swatch: "#f1f8f0", ink: "#2f5a43",
+        petals: ["#ffd0e0", "#ffabc9", "#ee7fa8"], core: "#f2c14e", leaf: "#86c097", draw: drawSakura
+      }
+    };
+
+    // Setiap bunga digambar di titik (0,0) dengan jari-jari sekitar 50
+    function ring(count, path, attrs, offset = 0) {
+      return Array.from({ length: count }, (_, i) =>
+        `<path d="${path}" transform="rotate(${offset + (360 / count) * i})" ${attrs}/>`).join("");
+    }
+
+    function drawLavender(t) {
+      return ring(5, "M0 0C-30-12-30-50 0-50C30-50 30-12 0 0Z", `fill="${t.petals[0]}" stroke="${t.petals[1]}" stroke-width="1.5"`) +
+        ring(5, "M0-8C-9-16-8-32 0-36C8-32 9-16 0-8Z", `fill="${t.petals[1]}"`) +
+        `<circle r="9" fill="${t.core}"/><circle r="4" fill="${t.petals[2]}"/>`;
+    }
+
+    function drawMelati(t) {
+      const petal = "M0 0C-18-16-15-38 0-52C15-38 18-16 0 0Z";
+      return ring(6, petal, `fill="${t.petals[1]}" stroke="${t.petals[2]}" stroke-width="1"`, 30) +
+        `<g transform="scale(.86)">${ring(6, petal, `fill="${t.petals[0]}" stroke="${t.petals[1]}" stroke-width="1.5"`)}</g>` +
+        `<circle r="8" fill="${t.core}"/>`;
+    }
+
+    function drawMawar(t) {
+      const petal = "M0 4C-42 0-38-50 0-47C38-50 42 0 0 4Z";
+      const layer = (scale, fill, offset) =>
+        `<g transform="scale(${scale})">${ring(5, petal, `fill="${fill}" stroke="${t.petals[2]}" stroke-width="1.5"`, offset)}</g>`;
+      return layer(1, t.petals[0], 0) + layer(0.74, t.petals[1], 36) + layer(0.5, t.petals[0], 10) +
+        `<circle r="13" fill="${t.petals[2]}"/>` +
+        `<path d="M-8 2C-8-8 8-9 8 0C8 7-3 7-3 1C-3-3 3-3 3 0" fill="none" stroke="${t.petals[0]}" stroke-width="2.4" stroke-linecap="round"/>`;
+    }
+
+    function drawSakura(t) {
+      return ring(5, "M0 0C-31-13-27-45-9-50L0-41L9-50C27-45 31-13 0 0Z", `fill="${t.petals[0]}" stroke="${t.petals[1]}" stroke-width="1.5"`) +
+        ring(5, "M0-4L0-21", `stroke="${t.petals[2]}" stroke-width="2" stroke-linecap="round"`) +
+        ring(5, "M0-19a3 3 0 1 0 .1 0Z", `fill="${t.core}"`) +
+        `<circle r="6" fill="${t.petals[2]}"/>`;
+    }
+
+    function svgUrl(size, content, opacity = 1) {
+      const half = size / 2;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-half} ${-half} ${size} ${size}"><g opacity="${opacity}">${content}</g></svg>`;
+      return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    }
+
+    // Rangkaian untuk sudut kanan atas: tangkai, daun, kuncup, dan tiga bunga
+    function drawSpray(t) {
+      const flower = t.draw(t);
+      const place = (x, y, scale, rotate) => `<g transform="translate(${x} ${y}) scale(${scale}) rotate(${rotate})">${flower}</g>`;
+      const leaf = (x, y, rotate, scale) =>
+        `<g transform="translate(${x} ${y}) rotate(${rotate}) scale(${scale})"><path d="M0 0C15-12 14-36 0-50C-14-36-15-12 0 0Z" fill="${t.leaf}"/><path d="M0 0L0-40" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/></g>`;
+      const bud = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="${t.petals[1]}"/><circle cx="${x}" cy="${y}" r="2.5" fill="${t.core}"/>`;
+      return `<g fill="none" stroke="${t.leaf}" stroke-width="3" stroke-linecap="round"><path d="M60-60C20-66-40-62-92-84"/><path d="M60-60C66-20 62 40 84 92"/><path d="M40-50C10-30-10-10-24 22"/></g>` +
+        leaf(-46, -66, -60, 0.7) + leaf(-30, -66, -125, 0.6) + leaf(66, 40, 125, 0.7) + leaf(68, 30, -140, 0.6) + leaf(6, -26, -150, 0.6) + leaf(0, -18, -70, 0.55) +
+        bud(-94, -85) + bud(85, 94) + bud(-25, 25) +
+        place(-20, -66, 0.46, 12) + place(68, 14, 0.5, -10) + place(50, -50, 0.92, 0);
+    }
+
+    function themeColor(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function applyChartTheme() {
+      Chart.defaults.color = themeColor("--muted");
+      Chart.defaults.borderColor = themeColor("--lavender-border");
+    }
+
+    function applyTheme(themeId) {
+      const id = Object.keys(THEMES).includes(themeId) ? themeId : "lavender";
+      const theme = THEMES[id];
+      const root = document.documentElement;
+      const spray = drawSpray(theme);
+      const flower = theme.draw(theme);
+
+      root.dataset.theme = id;
+      root.style.setProperty("--bloom", svgUrl(108, flower));
+      root.style.setProperty("--bloom-soft", svgUrl(108, flower, 0.4));
+      root.style.setProperty("--spray", svgUrl(210, spray));
+      root.style.setProperty("--spray-soft", svgUrl(210, spray, 0.38));
+      document.querySelector('meta[name="theme-color"]').content = theme.bar;
+      if (activeTab === "monitor" && dashboardData.participants.length > 0) renderCharts();
+    }
+
+    function initThemePicker() {
+      const picker = document.getElementById("themePicker");
+      const current = document.documentElement.dataset.theme;
+      const checkedId = Object.keys(THEMES).includes(current) ? current : "lavender";
+
+      Object.entries(THEMES).forEach(([id, theme]) => {
+        const label = document.createElement("label");
+        label.className = "theme-option";
+        label.innerHTML = `<input type="radio" name="theme" value="${id}" ${id === checkedId ? "checked" : ""} />
+          <span style="background:${theme.swatch};color:${theme.ink}"><i aria-hidden="true"></i>${theme.label}</span>`;
+        label.querySelector("i").style.backgroundImage = svgUrl(108, theme.draw(theme));
+        picker.appendChild(label);
+      });
+
+      picker.addEventListener("change", (e) => {
+        applyTheme(e.target.value);
+        try { localStorage.setItem(THEME_STORAGE_KEY, e.target.value); } catch (_) {}
+      });
+      applyTheme(checkedId);
+
+      // Tema gelap boros tinta, jadi cetakan memakai tema terang
+      let normalAnimation;
+      window.addEventListener("beforeprint", () => {
+        if (document.documentElement.dataset.theme !== "melati" || typeof Chart === "undefined") return;
+        normalAnimation = Chart.defaults.animation;
+        Chart.defaults.animation = false;
+        applyTheme("lavender");
+      });
+      window.addEventListener("afterprint", () => {
+        const selected = picker.querySelector("input:checked").value;
+        if (document.documentElement.dataset.theme === selected) return;
+        applyTheme(selected);
+        Chart.defaults.animation = normalAnimation;
+      });
+    }
 
     function isMobile() {
       return mobileQuery.matches;
@@ -3169,6 +3599,7 @@
 
     function renderHarianChart(filteredSessions) {
       if (typeof Chart === "undefined") return;
+      applyChartTheme();
       const mobile = isMobile();
       const tglLabels = (filteredSessions || []).map((s) => s.tanggal);
       const hadirPerTgl = (filteredSessions || []).map((s) => s.hadir || 0);
@@ -3181,8 +3612,8 @@
         data: {
           labels: tglLabels,
           datasets: [
-            { label: "Hadir (√)", data: hadirPerTgl, backgroundColor: "#7e22ce", borderRadius: 5 },
-            { label: "Tidak Hadir (x)", data: absenPerTgl, backgroundColor: "#fb7185", borderRadius: 5 }
+            { label: "Hadir (√)", data: hadirPerTgl, backgroundColor: themeColor("--chart-hadir"), borderRadius: 5 },
+            { label: "Tidak Hadir (x)", data: absenPerTgl, backgroundColor: themeColor("--chart-absen"), borderRadius: 5 }
           ]
         },
         options: {
@@ -3210,6 +3641,7 @@
 
     function renderCharts() {
       if (typeof Chart === "undefined") return; // dipanggil lagi setelah Chart.js selesai dimuat
+      applyChartTheme();
       const mobile = isMobile();
       const peserta = dashboardData.participants || [];
       const labels = peserta.map((p) => p.nama);
@@ -3227,7 +3659,7 @@
         type: "bar",
         data: {
           labels,
-          datasets: [{ label: "Total Hadir (√)", data: hadirData, backgroundColor: "#7e22ce", borderRadius: 6 }]
+          datasets: [{ label: "Total Hadir (√)", data: hadirData, backgroundColor: themeColor("--chart-hadir"), borderRadius: 6 }]
         },
         options: {
           indexAxis: mobile ? "y" : "x",
@@ -3244,7 +3676,7 @@
         type: "doughnut",
         data: {
           labels: ["Hadir (√)", "Tidak Hadir (x)"],
-          datasets: [{ data: [totalHadir, totalAbsen], backgroundColor: ["#7e22ce", "#e11d48"] }]
+          datasets: [{ data: [totalHadir, totalAbsen], backgroundColor: [themeColor("--chart-hadir"), themeColor("--chart-absen")], borderColor: themeColor("--card") }]
         },
         options: {
           responsive: true,
@@ -3395,7 +3827,7 @@
 
       if (sessions.length === 0) {
         document.getElementById("matrixBody").innerHTML = `
-          <tr><td colspan="${names.length + 3}" style="color:#6b5b7b;padding:16px;">Tidak ada data kehadiran pada bulan/tahun yang dipilih.</td></tr>
+          <tr><td colspan="${names.length + 3}" style="color:var(--muted);padding:16px;">Tidak ada data kehadiran pada bulan/tahun yang dipilih.</td></tr>
         `;
         return;
       }
@@ -3405,7 +3837,7 @@
           const mark = s.marks ? s.marks[nama] : "-";
           if (mark === "√") return `<td><span class="mark-hadir">√</span></td>`;
           if (mark === "x") return `<td><span class="mark-absen">x</span></td>`;
-          return `<td style="color:#cbd5e1">-</td>`;
+          return `<td style="color:var(--faint)">-</td>`;
         }).join("");
 
         return `<tr><td class="sticky-col">${escapeHtml(s.tanggal)}</td><td><strong>${s.hadir}</strong></td><td>${s.absen}</td>${cells}</tr>`;
@@ -3773,6 +4205,7 @@
     else if (mobileQuery.addListener) mobileQuery.addListener(onViewportModeChange);
 
     // Boot
+    initThemePicker();
     loadLegacyHolidays();
     renderManualHolidayList();
     initDateInput();
