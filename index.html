@@ -1777,6 +1777,80 @@
       .mobile-daily-cards { display: none !important; }
       .col-hide-xs { display: table-cell !important; }
     }
+
+
+    .manual-holiday-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--lavender-border);
+    }
+    
+    .holiday-form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    .holiday-form-row input[type="date"],
+    .holiday-form-row input[type="text"] {
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+    
+    .holiday-form-row button {
+      width: auto;
+      min-height: 40px;
+      padding: 8px 14px;
+    }
+    
+    .holiday-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    
+    .holiday-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    
+    .holiday-chip button {
+      width: auto;
+      min-height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #166534;
+      color: #fff;
+    }
+    
+    .cal-legend-item.legend-manual {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    
+    button.cal-cell.is-manual-holiday,
+    button.cal-cell.has-session.is-manual-holiday {
+      background: #f0fdf4;
+      border-color: #4ade80;
+      color: #166534;
+    }
+    
+    button.cal-cell .cal-badge.badge-manual {
+      background: #16a34a;
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -1864,6 +1938,7 @@
           <span class="cal-legend-item" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">Sabtu: Libur (Merah)</span>
           <span class="cal-legend-item" style="background:#ffedd5;color:#c2410c;border:1px solid #fdba74;">Ahad: Libur (Oranye)</span>
           <span class="cal-legend-item" style="background:#f3e8ff;color:#5b21b6;border:1px solid #c084fc;">Ada Sesi Tercatat</span>
+          <span class="cal-legend-item legend-manual">Libur Lainnya (Hijau)</span>
         </div>
       
         <div class="cal-grid" id="holidayCalendarGrid"></div>
@@ -2042,6 +2117,17 @@
           
           <div class="input-list input-list-frame" id="inputList"></div>
           <div class="admin-cal-wrap" id="adminCalendarSlot"></div>
+        </div>
+
+        <div class="panel" id="manualHolidayPanel">
+          <h2 class="panel-title">Input Libur Lain (Kalender Hijau)</h2>
+          <div class="holiday-form-row">
+            <input type="date" id="manualHolidayDate" aria-label="Tanggal libur lain" />
+            <input type="text" id="manualHolidayNote" placeholder="Keterangan (opsional, mis. Libur Ramadhan)" />
+            <button type="button" id="addManualHolidayBtn">Tambah Libur</button>
+          </div>
+          <div class="status-msg" id="manualHolidayStatus" style="margin-bottom:8px;"></div>
+          <div class="holiday-chips" id="manualHolidayList"></div>
         </div>
 
         <div class="panel" id="waPanel">
@@ -3445,7 +3531,8 @@
       );
     
       let suffix = "";
-      if (dayOfWeek === 6) suffix = " — Libur Rutin (Sabtu)";
+      if (manualHolidays[targetKey]) suffix = ` — Libur Lainnya (${manualHolidays[targetKey]})`;
+      else if (dayOfWeek === 6) suffix = " — Libur Rutin (Sabtu)";
       else if (dayOfWeek === 0) suffix = " — Libur Rutin (Ahad)";
     
       titleEl.textContent = `${dayName}, ${targetKey}${suffix}`;
@@ -3485,77 +3572,82 @@
     
     
     function renderHolidayCalendar() {
-      const grid = document.getElementById("holidayCalendarGrid");
-      const label = document.getElementById("calMonthLabel");
-      if (!grid || !label) return;
-    
-      const monthKey = String(calViewMonth + 1).padStart(2, "0");
-      label.textContent = `${MONTH_NAMES[monthKey]} ${calViewYear}`;
-    
-      const weekdays = [
-        { text: "Sen", cls: "" },
-        { text: "Sel", cls: "" },
-        { text: "Rab", cls: "" },
-        { text: "Kam", cls: "" },
-        { text: "Jum", cls: "" },
-        { text: "Sab", cls: "wd-sabtu" },
-        { text: "Ahd", cls: "wd-ahad" }
-      ];
-    
-      const sessionMap = {};
-      (dashboardData.sessions || []).forEach((s) => {
-        const key = normalizeDateKey(s.tanggal);
-        if (key) sessionMap[key] = s;
-      });
-      
-    
-      const firstDay = new Date(calViewYear, calViewMonth, 1);
-      const startOffset = (firstDay.getDay() + 6) % 7;
-      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-      const todayStr = getTodayDateString();
-    
-      let html = weekdays
-        .map((w) => `<div class="cal-weekday ${w.cls}">${w.text}</div>`)
-        .join("");
-    
-      for (let i = 0; i < startOffset; i++) {
-        html += `<div class="cal-cell empty"></div>`;
-      }
-    
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateStr = `${calViewYear}-${monthKey}-${String(d).padStart(2, "0")}`;
-        const dayOfWeek = new Date(calViewYear, calViewMonth, d).getDay();
-        const sess = sessionMap[dateStr];
-    
-        const classes = ["cal-cell"];
-        let badgeHtml = "";
-    
-        if (dayOfWeek === 6) {
-          classes.push("is-sabtu");
-          badgeHtml = `<span class="cal-badge badge-sabtu">Libur</span>`;
-        } else if (dayOfWeek === 0) {
-          classes.push("is-ahad");
-          badgeHtml = `<span class="cal-badge badge-ahad">Libur</span>`;
-        }
-    
-        if (sess) {
-          classes.push("has-session");
-          badgeHtml = `<span class="cal-badge badge-sesi">${Number(sess.hadir || 0)}√</span>`;
-        }
-    
-        if (dateStr === todayStr) classes.push("is-today");
-        if (dateStr === selectedCalendarDate) classes.push("is-selected");
-    
-        html += `
-          <button type="button" class="${classes.join(" ")}" data-cal-date="${escapeHtml(dateStr)}" title="${escapeHtml(dateStr)}">
-            <span class="cal-day-num">${d}</span>
-            ${badgeHtml}
-          </button>
-        `;
-      }
-    
-      grid.innerHTML = html;
+    const grid = document.getElementById("holidayCalendarGrid");
+    const label = document.getElementById("calMonthLabel");
+    if (!grid || !label) return;
+  
+    const monthKey = String(calViewMonth + 1).padStart(2, "0");
+    label.textContent = `${MONTH_NAMES[monthKey]} ${calViewYear}`;
+  
+    const weekdays = [
+      { text: "Sen", cls: "" },
+      { text: "Sel", cls: "" },
+      { text: "Rab", cls: "" },
+      { text: "Kam", cls: "" },
+      { text: "Jum", cls: "" },
+      { text: "Sab", cls: "wd-sabtu" },
+      { text: "Ahd", cls: "wd-ahad" }
+    ];
+  
+    const sessionMap = {};
+    (dashboardData.sessions || []).forEach((s) => {
+      const key = normalizeDateKey(s.tanggal);
+      if (key) sessionMap[key] = s;
+    });
+  
+    const firstDay = new Date(calViewYear, calViewMonth, 1);
+    const startOffset = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+    const todayStr = getTodayDateString();
+  
+    let html = weekdays
+      .map((w) => `<div class="cal-weekday ${w.cls}">${w.text}</div>`)
+      .join("");
+  
+    for (let i = 0; i < startOffset; i++) {
+      html += `<div class="cal-cell empty"></div>`;
     }
+  
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${calViewYear}-${monthKey}-${String(d).padStart(2, "0")}`;
+      const dayOfWeek = new Date(calViewYear, calViewMonth, d).getDay();
+      const sess = sessionMap[dateStr];
+      const manualNote = (typeof manualHolidays !== "undefined" && manualHolidays) ? manualHolidays[dateStr] : "";
+  
+      const classes = ["cal-cell"];
+      let badgeHtml = "";
+  
+      if (dayOfWeek === 6) {
+        classes.push("is-sabtu");
+        badgeHtml = `<span class="cal-badge badge-sabtu">Libur</span>`;
+      } else if (dayOfWeek === 0) {
+        classes.push("is-ahad");
+        badgeHtml = `<span class="cal-badge badge-ahad">Libur</span>`;
+      }
+  
+      if (manualNote) {
+        classes.push("is-manual-holiday");
+        badgeHtml = `<span class="cal-badge badge-manual">Libur</span>`;
+      }
+  
+      if (sess) {
+        classes.push("has-session");
+        badgeHtml = `<span class="cal-badge badge-sesi">${Number(sess.hadir || 0)}√</span>`;
+      }
+  
+      if (dateStr === todayStr) classes.push("is-today");
+      if (dateStr === selectedCalendarDate) classes.push("is-selected");
+  
+      html += `
+        <button type="button" class="${classes.join(" ")}" data-cal-date="${escapeHtml(dateStr)}" title="${escapeHtml(manualNote ? `${dateStr} — ${manualNote}` : dateStr)}">
+          <span class="cal-day-num">${d}</span>
+          ${badgeHtml}
+        </button>
+      `;
+    }
+  
+    grid.innerHTML = html;
+  }
 
     function mountCalendarForActiveTab() {
       const panel = document.getElementById("calendarPanel");
@@ -3621,6 +3713,21 @@
       renderHolidayCalendar();
     });
 
+    document.getElementById("addManualHolidayBtn").addEventListener("click", addManualHoliday);
+
+    document.getElementById("manualHolidayList").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-del-holiday]");
+      if (!btn) return;
+      const key = btn.dataset.delHoliday;
+      delete manualHolidays[key];
+      saveManualHolidays();
+      renderManualHolidayList();
+      renderHolidayCalendar();
+      if (selectedCalendarDate === key) openCalendarDateDetail(key);
+    });
+
+    loadManualHolidays();
+    renderManualHolidayList();
     initDateInput();
     checkAdminWeekendWarning();
     initAdminAuthState();
@@ -3629,6 +3736,69 @@
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
+    }
+    const MANUAL_HOLIDAY_STORAGE_KEY = "alwalidayni4_manual_holidays_v1";
+    let manualHolidays = {}; // { "2026-12-28": "Libur Nasional" }
+    
+    function loadManualHolidays() {
+      try {
+        const raw = localStorage.getItem(MANUAL_HOLIDAY_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        manualHolidays = parsed && typeof parsed === "object" ? parsed : {};
+      } catch (_) {
+        manualHolidays = {};
+      }
+    }
+    
+    function saveManualHolidays() {
+      try {
+        localStorage.setItem(MANUAL_HOLIDAY_STORAGE_KEY, JSON.stringify(manualHolidays));
+      } catch (_) {}
+    }
+    
+    function renderManualHolidayList() {
+      const wrap = document.getElementById("manualHolidayList");
+      if (!wrap) return;
+    
+      const keys = Object.keys(manualHolidays).sort();
+      if (keys.length === 0) {
+        wrap.innerHTML = `<span style="color:var(--muted);font-size:0.84rem;">Belum ada tanggal libur manual.</span>`;
+        return;
+      }
+    
+      wrap.innerHTML = keys.map((dateStr) => {
+        const note = manualHolidays[dateStr];
+        const label = note ? `${dateStr} — ${note}` : dateStr;
+        return `
+          <span class="holiday-chip">
+            <span>${escapeHtml(label)}</span>
+            <button type="button" data-del-holiday="${escapeHtml(dateStr)}" aria-label="Hapus libur ${escapeHtml(dateStr)}">&times;</button>
+          </span>
+        `;
+      }).join("");
+    }
+    
+    function addManualHoliday() {
+      const dateEl = document.getElementById("manualHolidayDate");
+      const noteEl = document.getElementById("manualHolidayNote");
+      const statusEl = document.getElementById("manualHolidayStatus");
+    
+      const dateKey = normalizeDateKey(dateEl?.value || "");
+      const note = String(noteEl?.value || "").trim();
+    
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+        statusEl.textContent = "Pilih tanggal libur yang valid.";
+        return;
+      }
+    
+      manualHolidays[dateKey] = note || "Libur Manual";
+      saveManualHolidays();
+      if (noteEl) noteEl.value = "";
+      statusEl.textContent = `Tanggal ${dateKey} ditandai libur (hijau).`;
+    
+      renderManualHolidayList();
+      renderHolidayCalendar();
+      if (selectedCalendarDate === dateKey) openCalendarDateDetail(dateKey);
     }
   </script>
 </body>
